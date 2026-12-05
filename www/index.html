@@ -779,7 +779,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
     </div>
     <div class="card">
       <h3>Backup dos dados</h3>
-      <p class="muted">Os dados ficam salvos apenas neste navegador. Guarde uma cópia para não perdê-los ou para levá-los a outro aparelho.</p>
+      <p class="muted">Seus dados ficam salvos neste aparelho e, se você tiver conta, também na nuvem. Guarde uma cópia de vez em quando, por segurança.</p>
       <div class="actions"><button class="btn" data-act="copyBackup">Copiar backup</button><button class="btn secondary" data-act="downloadBackup">Baixar arquivo .json</button></div>
       <p class="muted" style="margin-top:10px">Se o download não funcionar aqui, use "Copiar backup" e cole o texto num bloco de notas.</p>
       <h3 style="margin-top:20px">Exportar para planilha</h3>
@@ -2463,8 +2463,11 @@ function authMsg(e) {
   if (/not confirmed/i.test(m)) return "Confirme seu email pelo link que enviamos antes de entrar.";
   if (/already registered|already been registered/i.test(m)) return "Esse email já tem conta. Use \"Entrar\".";
   if (/password/i.test(m) && /6|weak|short/i.test(m)) return "A senha precisa ter pelo menos 6 caracteres.";
-  if (/rate|too many/i.test(m)) return "Muitas tentativas seguidas. Espere um pouco e tente de novo.";
-  return "Não foi possível conectar. Verifique a internet e tente de novo.";
+  if (/rate|too many|security purposes|seconds/i.test(m)) return "Muitas tentativas seguidas. Espere 1 minuto e tente de novo.";
+  if (/database error|duplicate|unexpected/i.test(m)) return "Esse email já tem conta. Use \"Entrar\" (ou \"Já tenho conta\").";
+  if (/email.*invalid|invalid.*email/i.test(m)) return "Esse email não parece válido. Confira e tente de novo.";
+  if (/failed to fetch|network|load failed/i.test(m)) return "Sem conexão com a internet. Verifique e tente de novo.";
+  return "Não deu certo agora (" + (m.slice(0, 80) || "erro desconhecido") + "). Tente de novo em instantes.";
 }
 function renderAccount() {
   const c = $("account"); c.replaceChildren();
@@ -2482,7 +2485,13 @@ function renderAccount() {
   a.append(bIn, bUp, bRe); f.append(a); c.append(f);
   f.onsubmit = e => { e.preventDefault(); supaAuth("in"); };
 }
+let authBusy = false;
 async function supaAuth(mode, emailIn, pwIn, msgId) {
+  if (authBusy) return;
+  authBusy = true;
+  try { await supaAuthRun(mode, emailIn, pwIn, msgId); } finally { authBusy = false; }
+}
+async function supaAuthRun(mode, emailIn, pwIn, msgId) {
   const say = t => { if (msgId && $(msgId)) text(msgId, t); notify(t); };
   if (!sb) return say("Sem conexão com o servidor agora. Tente de novo mais tarde.");
   const email = String(emailIn != null ? emailIn : ($("acEmail") || {}).value || "").trim(), pw = String(pwIn != null ? pwIn : ($("acPass") || {}).value || "");
@@ -2837,11 +2846,29 @@ if (!read("tutorialSeen", false)) openTutorial();
 }
 </script>
 <style>
-/* área segura de celulares com entalhe */
-main{padding-top:max(28px,env(safe-area-inset-top))}
-.sidebar{padding-top:max(24px,env(safe-area-inset-top))}
-@media(max-width:800px){main{padding-top:max(16px,env(safe-area-inset-top))}}
+/* área segura: barra de status do celular (Android/iPhone) */
+:root{--sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px),var(--fc-sat,0px))}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);background:var(--bg);z-index:45;pointer-events:none}
+main{padding-top:calc(28px + var(--sat))}
+.sidebar{padding-top:calc(24px + var(--sat))}
+.tabs{top:var(--sat)}
+#gym{padding-top:calc(16px + var(--sat))}
+#tour #tourCard{margin-top:var(--sat)}
+@media(max-width:800px){main{padding-top:calc(16px + var(--sat))}}
 </style>
+<script>
+(function () {
+  // Android em tela cheia (edge-to-edge): se o sistema não informar a altura da barra de status, usa um valor seguro.
+  if (!(window.Capacitor && /android/i.test(navigator.userAgent))) return;
+  var probe = document.createElement("div"); probe.style.cssText = "position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden";
+  document.body.appendChild(probe);
+  setTimeout(function () {
+    var envH = probe.getBoundingClientRect().height, cssVar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safe-area-inset-top")) || 0;
+    if (envH < 1 && cssVar < 1) document.documentElement.style.setProperty("--fc-sat", "30px");
+    probe.remove();
+  }, 300);
+})();
+</script>
 <div id="installBar" class="hidden" style="position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;background:var(--panel);border:1px solid var(--lime);border-radius:16px;padding:14px 16px;box-shadow:0 12px 40px #0008;display:flex;gap:12px;align-items:center">
   <img src="icons/icon-192.png" alt="" width="44" height="44" style="border-radius:10px;flex:none">
   <div style="flex:1;font-size:14px" id="installTxt"></div>
