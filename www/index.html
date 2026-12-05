@@ -199,13 +199,14 @@ main{margin-left:240px;padding:28px clamp(16px,3vw,40px);max-width:1440px}
       </div>
       <div class="ring-info">
         <div class="stat-label"><svg class="ic"><use href="#i-flame"/></svg>Meta de calorias</div>
-        <div class="value"><span id="ringGoal">--</span> <small>kcal/dia</small></div>
+        <div class="value"><span id="ringGoal">--</span> <small id="ringUnit">kcal/dia</small></div>
         <p class="muted" id="dRemaining">Defina sua meta na calculadora.</p>
-        <div class="actions"><button class="btn" data-go="alimentacao">Registrar refeição</button></div>
+        <div class="actions"><button class="btn hidden" id="ringSetup" data-go="calculadora">Calcular minha meta</button><button class="btn" id="ringLog" data-go="alimentacao">Registrar refeição</button></div>
       </div>
     </div>
     <div class="card">
       <h3>Macronutrientes de hoje</h3>
+      <p class="notice warn hidden" id="macroNoGoal" style="margin:8px 0 4px">Sem meta definida, as barras ficam vazias. Calcule sua meta para ver quanto falta de cada nutriente. <button class="btn small" data-go="calculadora" style="margin-top:8px">Calcular minha meta</button></p>
       <p class="muted">Consumido em relação à meta diária.</p>
       <div class="macro"><div class="macro-top"><span>Proteínas</span><span id="mProt">0 / -- g</span></div><div class="bar"><div id="mProtBar"></div></div></div>
       <div class="macro"><div class="macro-top"><span>Carboidratos</span><span id="mCarb">0 / -- g</span></div><div class="bar blue"><div id="mCarbBar"></div></div></div>
@@ -1312,9 +1313,11 @@ function renderDashboard() {
     [["mProt", "protein"], ["mCarb", "carbs"], ["mFat", "fat"]].forEach(([id, k]) => { text(id, fmt(t[k], 0) + " / " + fmt(profile[k], 0) + " g"); bar(id + "Bar", t[k] / profile[k] * 100); });
   } else {
     fill.style.strokeDashoffset = C;
-    text("ringGoal", "--"); text("dRemaining", "Defina sua meta na calculadora.");
-    [["mProt", "protein"], ["mCarb", "carbs"], ["mFat", "fat"]].forEach(([id, k]) => { text(id, fmt(t[k], 0) + " / -- g"); bar(id + "Bar", 0); });
+    text("ringGoal", "Sem meta"); text("ringUnit", ""); text("dRemaining", "Calcule sua meta para o anel mostrar quanto falta. Leva menos de 1 minuto.");
+    [["mProt", "protein"], ["mCarb", "carbs"], ["mFat", "fat"]].forEach(([id, k]) => { text(id, fmt(t[k], 0) + " g"); bar(id + "Bar", 0); });
   }
+  $("ringSetup").classList.toggle("hidden", !!profile); $("ringLog").classList.toggle("secondary", !profile); $("macroNoGoal").classList.toggle("hidden", !!profile);
+  if (profile) text("ringUnit", "kcal/dia");
   const tw = workouts.filter(w => w.date === today());
   text("dTraining", tw.length);
   const cm = cardio.filter(c => c.date === today()).reduce((t, c) => t + (+c.min || 0), 0);
