@@ -1060,24 +1060,47 @@ function closeMenu() { $("sidebar").classList.remove("open"); }
 
 // ============ TUTORIAL ============
 let tStep = 0, tName = "", tGoal = "gain";
-const tPages = [
-  { icon: "i-trophy", title: "Bem-vindo ao FITCORE!", desc: "Nutrição, treino, água, sono e evolução no mesmo lugar. Vamos configurar tudo em poucos passos." },
-  { icon: "i-help", title: "Como podemos chamar você?", desc: "Seu nome aparece no painel." },
-  { icon: "i-target", title: "Qual é seu objetivo?", desc: "Escolha o que melhor representa sua meta atual. Dá para mudar depois." },
-  { icon: "i-home", title: "Quer um tour guiado?", desc: "Em uns 3 minutos eu mostro cada parte do FITCORE na própria tela: onde registrar refeições, treinos, água e sono, e como usar fichas e favoritas." }
+const TUT_ALL = [
+  { kind: "welcome", icon: "i-trophy", title: "Bem-vindo ao FITCORE!", desc: "Nutrição, treino, água, sono e evolução no mesmo lugar. Vamos configurar tudo em poucos passos." },
+  { kind: "account", icon: "i-target", title: "Crie sua conta", desc: "Com a conta, seus dados ficam guardados na nuvem: você não perde nada se trocar de celular e pode usar o FITCORE em vários aparelhos." },
+  { kind: "name", icon: "i-help", title: "Como podemos chamar você?", desc: "Seu nome aparece no painel." },
+  { kind: "goal", icon: "i-target", title: "Qual é seu objetivo?", desc: "Escolha o que melhor representa sua meta atual. Dá para mudar depois." },
+  { kind: "tour", icon: "i-home", title: "Quer um tour guiado?", desc: "Em uns 3 minutos eu mostro cada parte do FITCORE na própria tela: onde registrar refeições, treinos, água e sono, e como usar fichas e favoritas." }
 ];
-function openTutorial() { tStep = 0; tName = user.name || ""; tGoal = user.goal || "gain"; $("onboarding").classList.remove("hidden"); document.body.style.overflow = "hidden"; closeMenu(); renderTutorial(); }
+let tPages = TUT_ALL;
+function openTutorial() {
+  tStep = 0; tName = user.name || ""; tGoal = user.goal || "gain";
+  tPages = TUT_ALL.filter(p => p.kind !== "account" || (typeof backend !== "undefined" && backend && backend.name === "nuvem" && !supaUser));
+  $("onboarding").classList.remove("hidden"); document.body.style.overflow = "hidden"; closeMenu(); renderTutorial();
+}
+function tutAfterLogin() {
+  if ($("onboarding").classList.contains("hidden") || !tPages[tStep] || tPages[tStep].kind !== "account") return;
+  tName = user.name || tName; tGoal = user.goal || tGoal; tStep++; renderTutorial();
+}
 function renderTutorial() {
   const s = tPages[tStep], c = $("tutorialContent");
   c.replaceChildren();
   const ic = el("div", "tut-icon"); ic.innerHTML = '<svg class="ic"><use href="#' + s.icon + '"/></svg>';
   const h = el("h2", null, s.title); h.id = "tutTitle";
   c.append(ic, h, el("p", null, s.desc));
-  if (tStep === 1) { const i = el("input"); i.placeholder = "Digite seu nome"; i.maxLength = 50; i.value = tName; i.setAttribute("aria-label", "Seu nome"); i.oninput = () => { tName = i.value; }; i.onkeydown = e => { if (e.key === "Enter") nextStep(); }; c.appendChild(i); setTimeout(() => i.focus(), 50); }
-  if (tStep === 2) { const sel = el("select"); sel.setAttribute("aria-label", "Objetivo"); [["gain", "Ganhar massa muscular"], ["lose", "Perder peso"], ["maintain", "Manter meu peso"]].forEach(([v, l]) => sel.add(new Option(l, v))); sel.value = tGoal; sel.onchange = () => { tGoal = sel.value; }; c.appendChild(sel); }
+  if (s.kind === "account") {
+    const f = el("form"); f.style.textAlign = "left";
+    const mk = (id, lab, type, ac) => { const w = el("div", "field"), l = el("label", null, lab), i = el("input"); l.htmlFor = id; i.id = id; i.type = type; i.autocomplete = ac; w.append(l, i); return w; };
+    f.append(mk("obEmail", "Email", "email", "email"), mk("obPass", "Senha (mínimo 6 caracteres)", "password", "new-password"));
+    const msg = el("p", "muted"); msg.id = "obMsg"; msg.style.margin = "4px 0 0"; msg.setAttribute("aria-live", "polite");
+    const a = el("div", "actions"); a.style.justifyContent = "center";
+    const up = el("button", "btn", "Criar conta"), inn = el("button", "btn secondary", "Já tenho conta");
+    up.type = "submit"; inn.type = "button";
+    inn.onclick = () => supaAuth("in", $("obEmail").value, $("obPass").value, "obMsg");
+    f.onsubmit = e => { e.preventDefault(); supaAuth("up", $("obEmail").value, $("obPass").value, "obMsg"); };
+    a.append(up, inn); f.append(a, msg); c.appendChild(f);
+    setTimeout(() => $("obEmail") && $("obEmail").focus(), 50);
+  }
+  if (s.kind === "name") { const i = el("input"); i.placeholder = "Digite seu nome"; i.maxLength = 50; i.value = tName; i.setAttribute("aria-label", "Seu nome"); i.oninput = () => { tName = i.value; }; i.onkeydown = e => { if (e.key === "Enter") nextStep(); }; c.appendChild(i); setTimeout(() => i.focus(), 50); }
+  if (s.kind === "goal") { const sel = el("select"); sel.setAttribute("aria-label", "Objetivo"); [["gain", "Ganhar massa muscular"], ["lose", "Perder peso"], ["maintain", "Manter meu peso"]].forEach(([v, l]) => sel.add(new Option(l, v))); sel.value = tGoal; sel.onchange = () => { tGoal = sel.value; }; c.appendChild(sel); }
   $("tutorialDots").replaceChildren(...tPages.map((_, i) => el("div", i === tStep ? "dot active" : "dot")));
   $("tutorialBack").style.visibility = tStep === 0 ? "hidden" : "visible";
-  text("tutorialNext", tStep === tPages.length - 1 ? "Fazer o tour guiado" : "Continuar →");
+  text("tutorialNext", s.kind === "tour" ? "Fazer o tour guiado" : s.kind === "account" ? "Continuar sem conta" : "Continuar →");
 }
 function nextStep() { if (tStep < tPages.length - 1) { tStep++; renderTutorial(); } else finishTutorial(true); }
 function finishTutorial(done) {
@@ -2459,16 +2482,22 @@ function renderAccount() {
   a.append(bIn, bUp, bRe); f.append(a); c.append(f);
   f.onsubmit = e => { e.preventDefault(); supaAuth("in"); };
 }
-async function supaAuth(mode) {
-  if (!sb) return;
-  const email = ($("acEmail") || {}).value ? $("acEmail").value.trim() : "", pw = ($("acPass") || {}).value || "";
-  if (!/^\S+@\S+\.\S+$/.test(email)) return notify("Informe um email válido.");
-  if (mode !== "reset" && pw.length < 6) return notify("A senha precisa ter pelo menos 6 caracteres.");
+async function supaAuth(mode, emailIn, pwIn, msgId) {
+  const say = t => { if (msgId && $(msgId)) text(msgId, t); notify(t); };
+  if (!sb) return say("Sem conexão com o servidor agora. Tente de novo mais tarde.");
+  const email = String(emailIn != null ? emailIn : ($("acEmail") || {}).value || "").trim(), pw = String(pwIn != null ? pwIn : ($("acPass") || {}).value || "");
+  if (!/^\S+@\S+\.\S+$/.test(email)) return say("Informe um email válido.");
+  if (mode !== "reset" && pw.length < 6) return say("A senha precisa ter pelo menos 6 caracteres.");
+  if (msgId && $(msgId)) text(msgId, "Aguarde…");
   try {
-    if (mode === "in") { const { error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; notify("Conectado! Sincronizando seus dados…"); }
-    else if (mode === "up") { const { data, error } = await sb.auth.signUp({ email, password: pw, options: { emailRedirectTo: location.origin.startsWith("http") ? location.origin + location.pathname : undefined } }); if (error) throw error; notify(data.session ? "Conta criada e conectada!" : "Conta criada! Abra o email que enviamos, toque no link para confirmar e depois volte aqui e toque em Entrar."); }
-    else { const { error } = await sb.auth.resetPasswordForEmail(email); if (error) throw error; notify("Se esse email tiver conta, enviamos um link para criar uma nova senha."); }
-  } catch (e) { notify(authMsg(e)); }
+    if (mode === "in") { const { error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; say("Conectado! Sincronizando seus dados…"); }
+    else if (mode === "up") {
+      const { data, error } = await sb.auth.signUp({ email, password: pw, options: { emailRedirectTo: "https://jojoposekkkk33.github.io/fitcore/" } }); if (error) throw error;
+      if (data && data.user && Array.isArray(data.user.identities) && !data.user.identities.length) throw { message: "already registered" };
+      say(data.session ? "Conta criada e conectada!" : "Conta criada! Abra o email que enviamos e toque no link para confirmar. Depois volte aqui e toque em \"Já tenho conta\".");
+    }
+    else { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: "https://jojoposekkkk33.github.io/fitcore/" }); if (error) throw error; say("Se esse email tiver conta, enviamos um link para criar uma nova senha."); }
+  } catch (e) { say(authMsg(e)); }
 }
 function startSupa() {
   if (!window.supabase || !window.supabase.createClient) { backend = null; setSync("off"); renderAccount(); return; }
@@ -2478,7 +2507,7 @@ function startSupa() {
   sb.auth.getSession().then(({ data }) => { supaUser = data && data.session ? data.session.user : null; renderAccount(); if (supaUser) syncNow(true); else setSync("login"); }).catch(() => setSync("error"));
   sb.auth.onAuthStateChange((ev, session) => {
     const was = supaUser; supaUser = session ? session.user : null; renderAccount();
-    if (supaUser && !was) syncNow(false);
+    if (supaUser && !was) { syncNow(false).then(() => setTimeout(tutAfterLogin, 50)); }
     if (!supaUser && was) setSync("login");
     if (ev === "PASSWORD_RECOVERY") setTimeout(async () => { const v = await editDialog("Criar nova senha", [{ id: "pw", label: "Nova senha (mínimo 6 caracteres)", type: "password", value: "" }]); if (v && String(v.pw).length >= 6) { const { error } = await sb.auth.updateUser({ password: v.pw }); notify(error ? authMsg(error) : "Senha atualizada!"); } }, 300);
   });
