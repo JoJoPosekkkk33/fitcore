@@ -1,0 +1,10 @@
+{
+  "appId": "com.fitcore.app",
+  "appName": "FITCORE",
+  "webDir": "www",
+  "backgroundColor": "#090d12",
+  "android": {
+    "backgroundColor": "#090d12",
+    "adjustMarginsForEdgeToEdge": "force"
+  }
+}

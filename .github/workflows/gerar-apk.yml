@@ -1,0 +1,79 @@
+name: Gerar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Instalar dependências
+        run: npm install
+
+      - name: Criar projeto Android
+        run: npx cap add android
+
+      - name: Ícones, cores e tela de abertura
+        run: cp -r android-res/* android/app/src/main/res/
+
+      - name: Copiar o app para o projeto Android
+        run: npx cap sync android
+
+      - name: Compilar
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Assinar o APK
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          # A senha não é secreta: quem protege a assinatura é o arquivo da chave, guardado no segredo KEYSTORE_B64.
+          KEYSTORE_PASSWORD: fitcore-assinatura
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          IN=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          "$BT/zipalign" -f -p 4 "$IN" aligned.apk
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > release.jks
+            "$BT/apksigner" sign --ks release.jks --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --ks-key-alias fitcore --out FITCORE.apk aligned.apk
+          else
+            echo "Sem chave salva: usando uma chave temporária (o APK instala, mas atualizações exigirão reinstalar)."
+            keytool -genkeypair -keystore temp.jks -storepass temporaria -keypass temporaria -alias fitcore -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=FITCORE"
+            "$BT/apksigner" sign --ks temp.jks --ks-pass pass:temporaria --key-pass pass:temporaria --ks-key-alias fitcore --out FITCORE.apk aligned.apk
+          fi
+          "$BT/apksigner" verify --print-certs FITCORE.apk | head -3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FITCORE-apk
+          path: FITCORE.apk
+
+      - name: Publicar na página de downloads
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v1.0.${{ github.run_number }}
+          name: FITCORE para Android (versão 1.0.${{ github.run_number }})
+          make_latest: true
+          body: |
+            Baixe o arquivo FITCORE.apk abaixo e toque nele no celular para instalar.
+            Se o Android pedir, permita instalar apps desta fonte.
+          files: FITCORE.apk
