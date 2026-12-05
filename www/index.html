@@ -772,6 +772,32 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
       <h3 style="margin-top:22px">Tutorial</h3>
       <div class="actions"><button class="btn" data-act="tourAll">Tour guiado completo</button><button class="btn secondary" data-act="tutorial">Rever boas-vindas</button></div>
     </div>
+    <div class="card" id="remCard" style="grid-column:1/-1">
+      <h3>Lembretes</h3>
+      <p class="muted" id="remIntro">Notificações no celular para beber água, comer, treinar e dormir, mesmo com o app fechado.</p>
+      <div id="remBody">
+        <style>
+        .rem-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+        .rem-row:last-child{border:0}
+        .rem-row label{margin:0;color:var(--text);font-size:15px;font-weight:600;display:flex;align-items:center;gap:10px}
+        .rem-row input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:#b9f83e}
+        .rem-row input[type=time],.rem-row select{width:auto;min-height:40px;padding:6px 10px}
+        .rem-opts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+        </style>
+        <div class="rem-row"><label><input type="checkbox" id="rmWater"> Beber água</label>
+          <div class="rem-opts">a cada <select id="rmWaterEvery"><option value="60">1 hora</option><option value="90">1h30</option><option value="120" selected>2 horas</option><option value="180">3 horas</option></select> das <input type="time" id="rmWaterFrom" value="08:00"> às <input type="time" id="rmWaterTo" value="22:00"></div></div>
+        <div class="rem-row"><label><input type="checkbox" id="rmBreakfast"> Café da manhã</label><input type="time" id="rmBreakfastT" value="07:30"></div>
+        <div class="rem-row"><label><input type="checkbox" id="rmLunch"> Almoço</label><input type="time" id="rmLunchT" value="12:00"></div>
+        <div class="rem-row"><label><input type="checkbox" id="rmSnack"> Lanche da tarde</label><input type="time" id="rmSnackT" value="16:00"></div>
+        <div class="rem-row"><label><input type="checkbox" id="rmDinner"> Jantar</label><input type="time" id="rmDinnerT" value="19:30"></div>
+        <div class="rem-row"><label><input type="checkbox" id="rmWorkout"> Treino</label>
+          <div class="rem-opts"><span class="chips" id="rmDays" style="margin:0"></span> às <input type="time" id="rmWorkoutT" value="18:00"></div></div>
+        <div class="rem-row"><label><input type="checkbox" id="rmBed"> Hora de dormir</label><input type="time" id="rmBedT" value="22:30"></div>
+        <div class="rem-row"><label><input type="checkbox" id="rmMorning"> Check-in da manhã (sono e peso)</label><input type="time" id="rmMorningT" value="07:00"></div>
+        <div class="actions"><button class="btn" data-act="remSave">Salvar lembretes</button><button class="btn secondary" data-act="remTest">Enviar notificação de teste</button></div>
+        <p class="muted" id="remStatus" style="margin-top:10px"></p>
+      </div>
+    </div>
     <div class="card">
       <h3>Sincronização entre aparelhos</h3>
       <p class="muted" id="syncText">Verificando…</p>
@@ -1666,7 +1692,7 @@ const actions = {
   copyBackup, downloadBackup, importText: () => restore($("importText").value.trim()), reset: resetData
 };
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-go],[data-act],[data-water],[data-grams],[data-rest],[data-theme-set],[data-tour],[data-ask],[data-lib],[data-gstep],[data-ci],[data-pday],[data-tabbtn],[data-cupdel],[data-csv]");
+  const t = e.target.closest("[data-go],[data-act],[data-water],[data-grams],[data-rest],[data-theme-set],[data-tour],[data-ask],[data-lib],[data-gstep],[data-ci],[data-pday],[data-tabbtn],[data-cupdel],[data-csv],[data-rmday]");
   if (!t) return;
   if (t.dataset.go) go(t.dataset.go);
   else if (t.dataset.act && actions[t.dataset.act]) actions[t.dataset.act]();
@@ -1681,6 +1707,7 @@ document.addEventListener("click", e => {
   else if (t.dataset.ci) ciPick(t.dataset.ci);
   else if (t.dataset.cupdel) { const v = +t.dataset.cupdel; if (cups.length <= 1) notify("Mantenha pelo menos um tamanho."); else { cups = cups.filter(c => c !== v); save("cups", cups); renderWater(); } }
   else if (t.dataset.csv) exportCSV(t.dataset.csv);
+  else if (t.dataset.rmday) { const d = +t.dataset.rmday; remCfg.days = remCfg.days.includes(d) ? remCfg.days.filter(x => x !== d) : [...remCfg.days, d]; renderRemDays(); }
   else if (t.dataset.tabbtn) { const [pid, i] = t.dataset.tabbtn.split(":"); showTab(pid, +i); }
   else if (t.dataset.pday) { planDay = +t.dataset.pday; renderPlanner(); }
 });
@@ -1735,6 +1762,7 @@ const TOUR = [
   { page: "sono", sel: "#sleepForm", up: ".card", t: "Sono", d: "Registre as horas dormidas e a qualidade. Ao lado ficam os últimos 7 dias com a média; no histórico, cada noite pode ser editada." },
   { page: "metas", sel: "#goalForm", up: ".card", t: "Metas pessoais", d: "Crie metas de carga num exercício, dias de treino por semana, sequência, peso ou cintura. O progresso é calculado sozinho com o que você registra no site." },
   { page: "metas", sel: "#badgeGrid", t: "Conquistas", d: "Selos que você desbloqueia usando o FITCORE: treinos, recordes, sequências, água, sono e metas. Os bloqueados mostram quanto falta." },
+  { page: "ajustes", sel: "#remCard", t: "Lembretes", d: "No app Android, ligue os lembretes de água, refeições, treino e sono e escolha os horários. Eles chegam como notificação mesmo com o app fechado." },
   { page: "ajustes", sel: "#syncText", up: ".card", t: "Sincronização", d: "Seus dados ficam salvos na nuvem e aparecem em qualquer aparelho: pela sua conta Claude quando o FITCORE é aberto no Claude, ou pela conta FITCORE no app. Aqui você vê a última sincronização." },
   { page: "ajustes", sel: "#importFile", up: ".card", t: "Backup", d: "Guarde uma cópia dos seus dados de vez em quando: dá para copiar, baixar e restaurar. Também dá para exportar planilhas (CSV) de alimentação, treinos, cardio, medidas e sono." },
   AI_ENABLED && { page: "ajustes", sel: "#aiFab", t: "Assistente FIT", d: "Converse com a IA: ela analisa seu dia, sugere refeições e treinos, explica o site e pode registrar água, alimentos e exercícios quando você pedir." }
@@ -2667,6 +2695,69 @@ function exportCSV(kind) {
   try { const u = URL.createObjectURL(new Blob([csv], { type: "text/csv" })), a = document.createElement("a"); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500); } catch { notify("Não deu para baixar aqui."); }
 }
 
+// ============ LEMBRETES (notificações do app Android) ============
+const REM_DEF = { water: false, waterEvery: 120, waterFrom: "08:00", waterTo: "22:00", breakfast: false, breakfastT: "07:30", lunch: false, lunchT: "12:00", snack: false, snackT: "16:00", dinner: false, dinnerT: "19:30", workout: false, workoutT: "18:00", days: [2, 4, 6], bed: false, bedT: "22:30", morning: false, morningT: "07:00" };
+let remCfg = { ...REM_DEF, ...obj(read("reminders", null), {}) };
+const lnPlugin = () => (capNative && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null;
+const DAY_NAMES = [["Dom", 1], ["Seg", 2], ["Ter", 3], ["Qua", 4], ["Qui", 5], ["Sex", 6], ["Sáb", 7]];
+const REM_FIELDS = [["rmWater", "water"], ["rmWaterEvery", "waterEvery"], ["rmWaterFrom", "waterFrom"], ["rmWaterTo", "waterTo"], ["rmBreakfast", "breakfast"], ["rmBreakfastT", "breakfastT"], ["rmLunch", "lunch"], ["rmLunchT", "lunchT"], ["rmSnack", "snack"], ["rmSnackT", "snackT"], ["rmDinner", "dinner"], ["rmDinnerT", "dinnerT"], ["rmWorkout", "workout"], ["rmWorkoutT", "workoutT"], ["rmBed", "bed"], ["rmBedT", "bedT"], ["rmMorning", "morning"], ["rmMorningT", "morningT"]];
+function renderRemDays() { $("rmDays").replaceChildren(...DAY_NAMES.map(([n, d]) => { const b = el("button", "chip" + (remCfg.days.includes(d) ? " on" : ""), n); b.type = "button"; b.dataset.rmday = d; b.setAttribute("aria-pressed", remCfg.days.includes(d)); return b; })); }
+function renderReminders() {
+  const ok = !!lnPlugin();
+  $("remBody").classList.toggle("hidden", !ok);
+  text("remIntro", ok ? "Notificações no celular para beber água, comer, treinar e dormir, mesmo com o app fechado." : "Os lembretes funcionam no app Android do FITCORE. Baixe em github.com/JoJoPosekkkk33/fitcore/releases/latest");
+  if (!ok) return;
+  REM_FIELDS.forEach(([id, k]) => { const e = $(id); if (e.type === "checkbox") e.checked = !!remCfg[k]; else e.value = remCfg[k]; });
+  renderRemDays();
+}
+function readRemForm() { REM_FIELDS.forEach(([id, k]) => { const e = $(id); remCfg[k] = e.type === "checkbox" ? e.checked : (k === "waterEvery" ? +e.value : e.value); }); }
+const hm = v => { const [h, m] = String(v || "0:0").split(":").map(Number); return { hour: h || 0, minute: m || 0 }; };
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function buildNotifs() {
+  const n = [], ex = page => ({ page });
+  if (remCfg.water) {
+    const a = hm(remCfg.waterFrom), b = hm(remCfg.waterTo); let t = a.hour * 60 + a.minute; const end = b.hour * 60 + b.minute; let i = 0;
+    const msgs = ["Hora de um copo de água 💧", "Bora hidratar? Um copo agora ajuda a bater a meta.", "Pausa rápida: beba água e registre no FITCORE.", "Seu corpo agradece: um copo de água agora."];
+    while (t <= end && i < 20) { n.push({ id: 100 + i, title: "Beber água", body: msgs[i % msgs.length], schedule: { on: { hour: Math.floor(t / 60), minute: t % 60 }, allowWhileIdle: true }, extra: ex("hidratacao") }); t += remCfg.waterEvery; i++; }
+  }
+  [["breakfast", "Café da manhã", "Comece o dia bem: registre seu café da manhã."], ["lunch", "Almoço", "Hora do almoço! Não esqueça de registrar a refeição."], ["snack", "Lanche da tarde", "Um lanche com proteína ajuda a bater a meta do dia."], ["dinner", "Jantar", "Hora do jantar. Confira quanto falta das suas metas."]].forEach(([k, title, body], j) => {
+    if (remCfg[k]) n.push({ id: 200 + j, title, body, schedule: { on: hm(remCfg[k + "T"]), allowWhileIdle: true }, extra: ex("alimentacao") });
+  });
+  if (remCfg.workout) remCfg.days.forEach(d => n.push({ id: 300 + d, title: "Hora do treino 🏋️", body: pick(["Bora treinar! Abra sua ficha e registre as séries.", "O treino de hoje te espera. Consistência é tudo.", "Hora de evoluir: vamos para o treino?"]), schedule: { on: { weekday: d, ...hm(remCfg.workoutT) }, allowWhileIdle: true }, extra: ex("treinos") }));
+  if (remCfg.bed) n.push({ id: 400, title: "Hora de desacelerar 😴", body: "Dormir bem faz parte do treino. Que tal ir se preparando para dormir?", schedule: { on: hm(remCfg.bedT), allowWhileIdle: true }, extra: ex("sono") });
+  if (remCfg.morning) n.push({ id: 401, title: "Bom dia! ☀️", body: "Como foi sua noite? Faça o check-in de sono no FITCORE.", schedule: { on: hm(remCfg.morningT), allowWhileIdle: true }, extra: ex("painel") });
+  return n.map(x => ({ ...x, smallIcon: "ic_stat_fitcore", iconColor: "#B9F83E" }));
+}
+async function lnEnsurePermission() {
+  const L = lnPlugin(); if (!L) return false;
+  let p = await L.checkPermissions(); if (p.display !== "granted") p = await L.requestPermissions();
+  return p.display === "granted";
+}
+async function applyReminders(silent) {
+  const L = lnPlugin(); if (!L) return;
+  try {
+    const list = buildNotifs();
+    if (list.length && !await lnEnsurePermission()) { if (!silent) { text("remStatus", "As notificações estão bloqueadas. Libere em Configurações do Android → Apps → FITCORE → Notificações."); notify("Permita as notificações para receber os lembretes."); } return; }
+    const pend = await L.getPending(); if (pend && pend.notifications && pend.notifications.length) await L.cancel({ notifications: pend.notifications.map(x => ({ id: x.id })) });
+    if (list.length) await L.schedule({ notifications: list });
+    text("remStatus", list.length ? list.length + (list.length === 1 ? " lembrete ativo." : " lembretes ativos.") : "Nenhum lembrete ligado.");
+    if (!silent) notify(list.length ? "Lembretes salvos! " + list.length + " ativos." : "Lembretes desligados.");
+  } catch (e) { if (!silent) { text("remStatus", "Não foi possível agendar os lembretes."); notify("Não foi possível agendar os lembretes."); } }
+}
+Object.assign(actions, {
+  remSave: () => { readRemForm(); save("reminders", remCfg); applyReminders(false); },
+  remTest: async () => {
+    const L = lnPlugin(); if (!L) return;
+    if (!await lnEnsurePermission()) return notify("Permita as notificações para receber os lembretes.");
+    await L.schedule({ notifications: [{ id: 999, title: "FITCORE", body: "Tudo certo! É assim que seus lembretes vão aparecer. 💪", schedule: { at: new Date(Date.now() + 4000), allowWhileIdle: true }, smallIcon: "ic_stat_fitcore", iconColor: "#B9F83E", extra: { page: "painel" } }] });
+    notify("A notificação de teste chega em 4 segundos.");
+  }
+});
+if (lnPlugin()) {
+  try { lnPlugin().addListener("localNotificationActionPerformed", ev => { const pg = ev && ev.notification && ev.notification.extra && ev.notification.extra.page; if (pg && PAGES.includes(pg)) go(pg); }); } catch {}
+  setTimeout(() => applyReminders(true), 1500);
+}
+
 // ============ METAS E CONQUISTAS ============
 let badgeSilent = true;
 function later(msg) { setTimeout(() => notify(msg), 1700); }
@@ -2820,6 +2911,7 @@ function renderBadges() {
 
 // ============ INICIALIZAÇÃO ============
 function renderAll() { renderProfile(); renderFoods(); renderDashboard(); renderTraining(); renderPlans(); renderHeat(); renderLoadOptions(); renderWater(); renderProgress(); renderSleep(); renderCustom(); renderFavs(); renderGoals(); renderBadges(); renderLib(); renderWeekTable(); renderPlanner(); renderCheckin(); renderCardio(); }
+function renderOnce() { renderReminders(); }
 function fillForms() {
   ["progressDate", "sleepDate"].forEach(id => { $(id).value = today(); $(id).max = today(); });
   $("waterTarget").value = waterTarget;
@@ -2837,6 +2929,7 @@ fillCardioTypes();
 $("cdDate").value = today(); $("cdDate").max = today();
 swLoop();
 buildTabs();
+renderOnce();
 syncGoalForm();
 renderRM();
 $("phDate").value = today(); $("phDate").max = today();
