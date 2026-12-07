@@ -191,6 +191,23 @@ main{margin-left:240px;padding:28px clamp(16px,3vw,40px);max-width:1440px}
       <div class="field"><button class="btn full" data-act="ciSave">Salvar check-in</button></div>
     </div>
   </div>
+  <style>
+  .steps-card{margin-bottom:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--lime) 10%,var(--panel)),var(--panel) 60%)}
+  .step{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+  .step:last-child{border:0}
+  .step .ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;flex:none;font-weight:800;font-size:14px;color:var(--muted)}
+  .step.done .ck{background:var(--lime);border-color:var(--lime);color:#131a09}
+  .step .tx{flex:1;min-width:0}
+  .step .tx b{display:block;font-size:15px}
+  .step.done .tx b{color:var(--muted);text-decoration:line-through}
+  .step .tx span{font-size:13px;color:var(--muted)}
+  </style>
+  <div class="card steps-card hidden" id="firstSteps">
+    <div class="card-head"><h3 id="stepsTitle">Primeiros passos</h3><button class="icon-btn" data-act="stepsHide" aria-label="Esconder primeiros passos" title="Esconder">×</button></div>
+    <p class="muted" id="stepsSub"></p>
+    <div class="bar"><div id="stepsBar"></div></div>
+    <div id="stepsList"></div>
+  </div>
   <div class="today-panel">
     <div class="card ring-card">
       <div class="ring">
@@ -1727,6 +1744,7 @@ document.addEventListener("keydown", e => {
 const AI_ENABLED = false; // assistente desativado por enquanto: mude para true para reativar
 const TOUR = [
   { page: "painel", sel: ".sidebar nav", msel: ".mobile-menu", t: "Menu do FITCORE", d: "Daqui você vai para cada área do FITCORE. No celular, use a barra de baixo para as áreas principais e o botão 'Mais' (ou este botão) para o resto." },
+  { page: "painel", sel: "#firstSteps", t: "Primeiros passos", d: "Uma lista do que fazer para começar bem. Cada passo é marcado sozinho quando você faz a ação, e o cartão some quando você completa tudo." },
   { page: "painel", sel: ".ring-card", t: "Anel de calorias", d: "Mostra quanto você já comeu hoje em relação à sua meta. O anel enche conforme você registra refeições e fica laranja se passar mais de 10% da meta." },
   { page: "painel", sel: "#mProt", up: ".card", t: "Macronutrientes", d: "Proteínas, carboidratos e gorduras do dia, comparados com as metas que a calculadora definiu." },
   { page: "painel", sel: "#dWater", up: ".grid", t: "Resumo rápido", d: "Água (com botão de +250 ml), exercícios de hoje, sono da noite e sua sequência de dias seguidos com algum registro." },
@@ -2501,6 +2519,7 @@ function authMsg(e) {
   return "Não deu certo agora (" + (m.slice(0, 80) || "erro desconhecido") + "). Tente de novo em instantes.";
 }
 function renderAccount() {
+  try { renderSteps(); } catch {}
   const c = $("account"); c.replaceChildren();
   if (!backend || backend.name !== "nuvem") return;
   if (supaUser) {
@@ -2745,7 +2764,7 @@ async function applyReminders(silent) {
   } catch (e) { if (!silent) { text("remStatus", "Não foi possível agendar os lembretes."); notify("Não foi possível agendar os lembretes."); } }
 }
 Object.assign(actions, {
-  remSave: () => { readRemForm(); save("reminders", remCfg); applyReminders(false); },
+  remSave: () => { readRemForm(); save("reminders", remCfg); applyReminders(false); renderSteps(); },
   remTest: async () => {
     const L = lnPlugin(); if (!L) return;
     if (!await lnEnsurePermission()) return notify("Permita as notificações para receber os lembretes.");
@@ -2757,6 +2776,40 @@ if (lnPlugin()) {
   try { lnPlugin().addListener("localNotificationActionPerformed", ev => { const pg = ev && ev.notification && ev.notification.extra && ev.notification.extra.page; if (pg && PAGES.includes(pg)) go(pg); }); } catch {}
   setTimeout(() => applyReminders(true), 1500);
 }
+
+// ============ PRIMEIROS PASSOS ============
+function stepList() {
+  const L = [
+    { t: "Calcule sua meta", d: "Calorias e macros ideais para o seu objetivo.", ok: !!profile, go: "calculadora" },
+    { t: "Registre uma refeição", d: "Busque o alimento e informe os gramas.", ok: Object.values(foods).some(l => arr(l).length), go: "alimentacao" },
+    { t: "Beba um copo de água", d: "Um toque registra o copo.", ok: Object.values(waters).some(v => +v > 0), go: "hidratacao" },
+    { t: "Registre um treino ou cardio", d: "Exercício, séries e carga, ou uma caminhada.", ok: workouts.length > 0 || cardio.length > 0, go: "treinos" },
+    { t: "Anote seu peso", d: "É o ponto de partida do seu gráfico de evolução.", ok: progress.some(p => +p.weight > 0), go: "evolucao" }
+  ];
+  if (typeof backend !== "undefined" && backend && backend.name === "nuvem") L.push({ t: "Crie sua conta", d: "Seus dados ficam salvos na nuvem, em qualquer celular.", ok: !!supaUser, go: "ajustes" });
+  if (lnPlugin()) L.push({ t: "Ligue os lembretes", d: "Água, refeições e treino na hora certa.", ok: Object.keys(REM_DEF).some(k => typeof REM_DEF[k] === "boolean" && remCfg[k]), go: "ajustes" });
+  return L;
+}
+function renderSteps() {
+  const card = $("firstSteps"), L = stepList(), done = L.filter(x => x.ok).length;
+  if (read("stepsHidden", false) || (done === L.length && read("stepsCelebrated", false))) { card.classList.add("hidden"); return; }
+  card.classList.remove("hidden"); $("setupNotice").classList.add("hidden");
+  if (done === L.length) {
+    text("stepsTitle", "Tudo pronto! 🎉"); text("stepsSub", "Você completou os primeiros passos. Agora é manter a constância, um dia de cada vez.");
+    bar("stepsBar", 100); $("stepsList").replaceChildren();
+    save("stepsCelebrated", true); return;
+  }
+  text("stepsTitle", "Primeiros passos"); text("stepsSub", done + " de " + L.length + " concluídos. Comece pelo próximo da lista.");
+  bar("stepsBar", done / L.length * 100);
+  const next = L.find(x => !x.ok);
+  $("stepsList").replaceChildren(...L.map((x, i) => {
+    const r = el("div", "step" + (x.ok ? " done" : "")), ck = el("span", "ck", x.ok ? "✓" : String(i + 1)), tx = el("div", "tx");
+    tx.append(el("b", null, x.t), el("span", null, x.d)); r.append(ck, tx);
+    if (!x.ok) { const b = el("button", "btn small" + (x === next ? "" : " secondary"), "Fazer"); b.dataset.go = x.go; b.setAttribute("aria-label", x.t); r.append(b); }
+    return r;
+  }));
+}
+actions.stepsHide = () => { save("stepsHidden", true); renderSteps(); notify("Primeiros passos escondidos."); };
 
 // ============ METAS E CONQUISTAS ============
 let badgeSilent = true;
@@ -2910,7 +2963,7 @@ function renderBadges() {
 }
 
 // ============ INICIALIZAÇÃO ============
-function renderAll() { renderProfile(); renderFoods(); renderDashboard(); renderTraining(); renderPlans(); renderHeat(); renderLoadOptions(); renderWater(); renderProgress(); renderSleep(); renderCustom(); renderFavs(); renderGoals(); renderBadges(); renderLib(); renderWeekTable(); renderPlanner(); renderCheckin(); renderCardio(); }
+function renderAll() { renderProfile(); renderFoods(); renderDashboard(); renderTraining(); renderPlans(); renderHeat(); renderLoadOptions(); renderWater(); renderProgress(); renderSleep(); renderCustom(); renderFavs(); renderGoals(); renderBadges(); renderLib(); renderWeekTable(); renderPlanner(); renderCheckin(); renderCardio(); renderSteps(); }
 function renderOnce() { renderReminders(); }
 function fillForms() {
   ["progressDate", "sleepDate"].forEach(id => { $(id).value = today(); $(id).max = today(); });
