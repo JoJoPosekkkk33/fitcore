@@ -40,6 +40,18 @@ jobs:
       - name: Copiar o app para o projeto Android
         run: npx cap sync android
 
+      - name: Leitor de código de barras (Google)
+        run: |
+          python3 - <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          tag = '<meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />'
+          if 'com.google.mlkit.vision.DEPENDENCIES' not in s:
+              s = s.replace('</application>', '    ' + tag + '\n    </application>', 1)
+              open(p, 'w').write(s)
+          print('manifest ok')
+          PY
+
       - name: Compilar
         working-directory: android
         run: |
