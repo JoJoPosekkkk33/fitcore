@@ -709,6 +709,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
     </div>
   </div>
   <div class="card" style="margin-top:16px" id="phGallery"></div>
+  <div class="heading" data-tab="Mês"><h2>Relatório do mês</h2><p class="muted">Como foi o seu mês, dia a dia.</p></div>
+  <div class="datenav"><button class="btn small secondary" data-act="monPrev" aria-label="Mês anterior">‹</button><strong id="monLabel" style="min-width:150px;text-align:center"></strong><button class="btn small secondary" id="monNextBtn" data-act="monNext" aria-label="Próximo mês">›</button></div>
+  <div class="kpis" id="monKpis"></div>
+  <div class="grid grid-2" style="margin-top:16px">
+    <div class="card"><div class="card-head"><h3>Calorias por dia</h3><span class="muted">linha: sua meta</span></div><div class="fig" style="height:220px"><svg id="monKcal" role="img" aria-label="Calorias por dia no mês"></svg></div></div>
+    <div class="card"><div class="card-head"><h3>Proteína por dia</h3><span class="muted">linha: sua meta</span></div><div class="fig" style="height:220px"><svg id="monProt" role="img" aria-label="Proteína por dia no mês"></svg></div></div>
+    <div class="card"><div class="card-head"><h3>Água por dia</h3><span class="muted">linha: sua meta</span></div><div class="fig" style="height:220px"><svg id="monWater" role="img" aria-label="Água por dia no mês"></svg></div></div>
+    <div class="card"><div class="card-head"><h3>Sono por noite</h3><span class="muted">linha: 7 horas</span></div><div class="fig" style="height:220px"><svg id="monSleep" role="img" aria-label="Horas de sono no mês"></svg></div></div>
+  </div>
 </section>
 
 <section class="page" id="sono">
@@ -1267,14 +1276,62 @@ const baseFoods = [
   ["Banana", 89, 1.1, 22.8, 0.3], ["Maçã", 52, 0.3, 13.8, 0.2], ["Laranja", 47, 0.9, 11.8, 0.1], ["Manga", 60, 0.8, 15, 0.4], ["Mamão", 43, 0.5, 10.8, 0.3], ["Morango", 32, 0.7, 7.7, 0.3], ["Açaí (polpa sem açúcar)", 58, 0.8, 6.2, 3.9], ["Abacate", 160, 2, 8.5, 14.7],
   ["Brócolis cozido", 35, 2.4, 7.2, 0.4], ["Cenoura crua", 41, 0.9, 9.6, 0.2], ["Alface", 15, 1.4, 2.9, 0.2], ["Tomate", 18, 0.9, 3.9, 0.2],
   ["Leite integral", 61, 3.2, 4.8, 3.3], ["Leite desnatado", 35, 3.4, 5, 0.1], ["Iogurte natural", 61, 3.5, 4.7, 3.3], ["Queijo muçarela", 280, 28, 3, 17], ["Queijo minas frescal", 264, 17.4, 3.2, 20.2], ["Requeijão cremoso", 257, 9.6, 2.4, 23.4],
-  ["Whey protein (pó, média)", 400, 78, 8, 6], ["Amendoim", 567, 25.8, 16.1, 49.2], ["Pasta de amendoim", 588, 25, 20, 50], ["Castanha-do-pará", 656, 14.3, 12.3, 66.4], ["Azeite de oliva", 884, 0, 0, 100]
+  ["Whey protein (pó, média)", 400, 78, 8, 6], ["Amendoim", 567, 25.8, 16.1, 49.2], ["Pasta de amendoim", 588, 25, 20, 50], ["Castanha-do-pará", 656, 14.3, 12.3, 66.4], ["Azeite de oliva", 884, 0, 0, 100],
+  // pães, cereais e massas
+  ["Arroz parboilizado cozido", 123, 2.5, 26.6, 0.4], ["Macarrão integral cozido", 124, 5.3, 25, 0.8], ["Macarrão instantâneo (seco)", 436, 10, 62, 17], ["Pão de forma", 253, 12, 49.9, 2.7], ["Pão de queijo", 363, 5.1, 34.2, 24.6],
+  ["Pão sírio", 270, 9, 56, 1.2], ["Pão de hambúrguer", 270, 9, 49, 4], ["Torrada", 377, 10.5, 74.6, 3.3], ["Biscoito cream cracker", 432, 10.1, 68.7, 14.4], ["Biscoito maisena", 443, 8.1, 75.2, 12],
+  ["Biscoito recheado de chocolate", 472, 6.4, 70.5, 19.6], ["Biscoito de arroz", 387, 8, 81, 3], ["Cereal matinal (flocos de milho)", 365, 7.2, 80.8, 1], ["Milho verde (lata)", 98, 3.2, 17.1, 2.4], ["Pipoca estourada sem óleo", 387, 12.9, 77.8, 4.5],
+  ["Quinoa cozida", 120, 4.4, 21.3, 1.9], ["Farofa pronta", 406, 2.1, 80.3, 9.1], ["Farinha de mandioca", 361, 1.6, 87.9, 0.3], ["Farinha de trigo", 360, 9.8, 75.1, 1.4], ["Farinha de aveia", 394, 14, 66, 8],
+  ["Fubá", 353, 7.2, 78.9, 1.9], ["Polenta cozida", 85, 1.9, 18.5, 0.3], ["Crepioca", 190, 11, 20, 7],
+  // tubérculos
+  ["Batata frita", 267, 5, 35.6, 13.1], ["Purê de batata", 106, 1.9, 15, 4.2], ["Inhame cozido", 97, 2.1, 23.2, 0.2], ["Mandioca frita", 300, 1.4, 50.2, 11.2], ["Mandioquinha cozida", 80, 0.9, 18.9, 0.2],
+  ["Abóbora cozida", 48, 1.4, 10.8, 0.7],
+  // leguminosas
+  ["Feijão fradinho cozido", 78, 5.1, 13.5, 0.6], ["Lentilha cozida", 93, 6.3, 16.3, 0.5], ["Grão-de-bico cozido", 164, 8.9, 27.4, 2.6], ["Ervilha (lata)", 74, 4.6, 13.4, 0.4], ["Soja cozida", 173, 16.6, 9.9, 9],
+  ["Feijoada", 117, 8.7, 11.6, 6.5], ["Feijão tropeiro", 152, 10.2, 19.6, 6.8],
+  // carnes, aves e ovos
+  ["Peito de frango cozido (desfiado)", 163, 31.5, 0, 3.2], ["Sobrecoxa de frango assada", 233, 24, 0, 15], ["Asa de frango assada", 266, 27, 0, 17], ["Filé de frango à milanesa", 250, 20, 14, 13],
+  ["Patinho grelhado", 219, 35.9, 0, 7.3], ["Alcatra grelhada", 241, 31.9, 0, 11.6], ["Contrafilé grelhado", 278, 32.4, 0, 15.5], ["Picanha grelhada", 289, 26.4, 0, 19.5], ["Fraldinha grelhada", 260, 27, 0, 16],
+  ["Músculo cozido", 194, 31.2, 0, 6.7], ["Fígado bovino grelhado", 225, 29.9, 4.2, 9], ["Hambúrguer bovino grelhado", 210, 13.2, 11.3, 12.4],
+  ["Lombo suíno assado", 210, 35.7, 0, 6.4], ["Bisteca suína grelhada", 280, 28.9, 0, 17.4], ["Linguiça de porco grelhada", 296, 23.2, 0, 21.9], ["Bacon frito", 541, 37, 1.4, 42],
+  ["Presunto", 94, 14.3, 2.1, 2.7], ["Peito de peru", 109, 19, 3.5, 1.9], ["Salsicha", 257, 12, 4.6, 21.2], ["Mortadela", 269, 12, 5.8, 21.6],
+  ["Ovo frito", 240, 15.6, 1.2, 18.6], ["Clara de ovo", 52, 11, 0.7, 0.2], ["Omelete", 154, 10.6, 0.7, 12],
+  // peixes e frutos do mar
+  ["Sardinha em lata (óleo)", 285, 15.9, 0, 24], ["Atum em óleo (drenado)", 190, 26, 0, 9], ["Merluza assada", 122, 26.6, 0, 0.9], ["Camarão cozido", 90, 19, 0, 1], ["Moqueca de peixe", 110, 12, 3, 5.5],
+  // laticínios
+  ["Leite semidesnatado", 46, 3.3, 4.9, 1.5], ["Leite em pó integral", 497, 25.4, 39.2, 26.9], ["Iogurte natural desnatado", 41, 3.8, 5.8, 0.3], ["Iogurte grego (média das marcas)", 120, 5, 11, 6.5],
+  ["Queijo prato", 360, 22.7, 1.9, 29.1], ["Queijo parmesão", 453, 35.6, 1.7, 33.5], ["Queijo cottage", 98, 11.1, 3.4, 4.3], ["Ricota", 140, 12.6, 3.8, 8.1], ["Queijo coalho", 300, 21, 1, 24],
+  ["Creme de leite", 221, 1.5, 4.5, 22.5], ["Leite condensado", 313, 7.7, 57, 6.7], ["Manteiga", 726, 0.4, 0.1, 82.4], ["Margarina", 596, 0, 0, 67.4], ["Doce de leite", 306, 5.5, 54.3, 6.9],
+  // frutas
+  ["Banana-prata", 98, 1.3, 26, 0.1], ["Banana-nanica", 92, 1.4, 23.8, 0.1], ["Abacaxi", 48, 0.9, 12.3, 0.1], ["Melancia", 33, 0.9, 8.1, 0], ["Melão", 29, 0.7, 7.5, 0],
+  ["Uva", 53, 0.7, 13.6, 0.2], ["Pera", 53, 0.6, 14, 0.1], ["Goiaba", 54, 1.1, 13, 0.4], ["Kiwi", 51, 1.3, 11.5, 0.6], ["Maracujá (polpa)", 68, 2, 12.3, 2.1],
+  ["Tangerina (mexerica)", 38, 0.8, 9.6, 0.1], ["Uva-passa", 299, 3.1, 79.2, 0.5], ["Acerola", 33, 0.9, 8, 0.2], ["Caqui", 71, 0.4, 19.3, 0.1], ["Jabuticaba", 58, 0.6, 15.3, 0.1],
+  ["Caju", 43, 1, 10.3, 0.3], ["Salada de frutas", 60, 0.7, 15, 0.2],
+  // verduras e legumes
+  ["Cenoura cozida", 30, 0.8, 6.7, 0.2], ["Couve refogada", 90, 1.7, 8.7, 6.6], ["Couve-flor cozida", 19, 1.2, 3.9, 0.3], ["Abobrinha cozida", 15, 1.1, 3, 0.2], ["Berinjela cozida", 19, 0.7, 4.5, 0.1],
+  ["Chuchu cozido", 19, 0.4, 4.8, 0.1], ["Beterraba cozida", 32, 1.3, 7.2, 0.1], ["Pepino", 10, 0.9, 2, 0], ["Repolho", 17, 0.9, 3.9, 0.1], ["Espinafre refogado", 67, 2.7, 4.2, 5.4],
+  ["Vagem cozida", 25, 1.5, 5.3, 0.2], ["Quiabo cozido", 22, 1.9, 4.4, 0.2], ["Pimentão", 21, 1.1, 4.9, 0.2], ["Cebola", 39, 1.7, 8.9, 0.1], ["Rúcula", 13, 1.8, 2.2, 0.1],
+  ["Agrião", 17, 2.7, 2.3, 0.2], ["Salada de batata com maionese", 170, 2, 14, 12], ["Sopa de legumes", 40, 1.5, 6, 1], ["Caldo verde", 60, 2, 6, 3],
+  // pratos e lanches
+  ["Strogonoff de frango", 157, 17.6, 2.6, 8], ["Strogonoff de carne", 173, 15, 3, 10.8], ["Lasanha à bolonhesa", 150, 8, 14, 7], ["Escondidinho de carne", 140, 8, 13, 6],
+  ["Coxinha de frango", 283, 9.6, 34.5, 11.8], ["Pastel de carne frito", 388, 10.1, 43.8, 20.1], ["Esfiha de carne", 307, 11, 35, 13], ["Pizza de muçarela", 268, 11, 30, 11.7],
+  ["Hambúrguer (sanduíche simples)", 260, 12, 29, 10], ["Cachorro-quente", 250, 9, 26, 12], ["Açaí na tigela com granola", 210, 3, 32, 8],
+  // doces
+  ["Chocolate ao leite", 540, 7.2, 59.6, 30.3], ["Chocolate amargo 70%", 598, 7.8, 45.9, 42.6], ["Brigadeiro", 390, 4, 60, 15], ["Bolo simples", 320, 5, 52, 11], ["Sorvete de creme", 207, 3.5, 24, 11],
+  ["Pudim de leite", 155, 4.5, 25, 4], ["Paçoca", 487, 15, 52, 25], ["Açúcar", 387, 0, 99.5, 0], ["Mel", 309, 0, 84, 0], ["Achocolatado em pó", 401, 4.2, 91.2, 2.2], ["Barra de cereal", 400, 5, 70, 11],
+  // bebidas (valores por 100 ml: informe os ml no campo de gramas)
+  ["Refrigerante de cola (ml)", 42, 0, 10.6, 0], ["Refrigerante zero (ml)", 1, 0, 0.1, 0], ["Suco de laranja natural (ml)", 40, 0.7, 9.5, 0.1], ["Suco de uva integral (ml)", 60, 0.3, 15, 0],
+  ["Café sem açúcar (ml)", 2, 0.1, 0.4, 0], ["Água de coco (ml)", 22, 0, 5.3, 0], ["Cerveja (ml)", 41, 0.3, 3.6, 0], ["Vinho tinto (ml)", 85, 0.1, 2.6, 0], ["Isotônico (ml)", 24, 0, 6, 0], ["Energético (ml)", 45, 0, 11, 0],
+  // oleaginosas, sementes, molhos e suplementos
+  ["Castanha de caju", 570, 18.5, 29.1, 46.3], ["Amêndoa", 579, 21, 21.6, 49.9], ["Nozes", 654, 15.2, 13.7, 65.2], ["Chia", 486, 16.5, 42.1, 30.7], ["Linhaça", 495, 14.1, 43.3, 32.3],
+  ["Óleo de soja", 884, 0, 0, 100], ["Maionese", 302, 0.6, 7.9, 30.5], ["Ketchup", 100, 1.2, 24, 0.2], ["Albumina (pó)", 372, 82, 4, 0.3]
 ];
 const catalog = () => [...baseFoods, ...customFoods];
 const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 function populateFoods(keep) {
   const q = norm($("foodSearch").value.trim()), sel = $("foodSelect"), prev = keep != null ? String(keep) : sel.value;
   sel.replaceChildren();
-  catalog().forEach((f, i) => { if (!q || norm(f[0]).includes(q)) sel.add(new Option(f[0] + (i >= baseFoods.length ? " (seu)" : ""), i)); });
+  catalog().map((f, i) => [f, i]).filter(([f]) => !q || norm(f[0]).includes(q)).sort((a, b) => a[0][0].localeCompare(b[0][0], "pt-BR")).forEach(([f, i]) => sel.add(new Option(f[0] + (i >= baseFoods.length ? " (seu)" : ""), i)));
   if (!sel.options.length) { const o = new Option("Nenhum alimento encontrado", ""); o.disabled = true; sel.add(o); }
   if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
   previewFood();
@@ -1839,6 +1896,7 @@ const TOUR = [
   { page: "evolucao", sel: "#progressForm", up: ".card", t: "Registro corporal", d: "Anote peso e, se quiser, cintura, braço, peitoral e coxa. Registrar de novo na mesma data substitui o registro." },
   { page: "evolucao", sel: "#weightSvg", up: ".card", t: "Gráfico de evolução", d: "Troque a medida no seletor do canto para ver peso ou medidas. Embaixo ficam a variação total e a da cintura." },
   { page: "evolucao", sel: "#phFile", up: ".card", t: "Fotos de progresso", d: "Guarde fotos de frente, lado e costas por data e compare antes e depois lado a lado. As fotos ficam só neste aparelho." },
+  { page: "evolucao", sel: "#monKpis", t: "Relatório do mês", d: "Na aba Mês você vê o mês inteiro: médias de calorias, proteína, água e sono, dias de treino e gráficos dia a dia. Use as setas para ver meses anteriores." },
   { page: "sono", sel: "#sleepForm", up: ".card", t: "Sono", d: "Registre as horas dormidas e a qualidade. Ao lado ficam os últimos 7 dias com a média; no histórico, cada noite pode ser editada." },
   { page: "metas", sel: "#goalForm", up: ".card", t: "Metas pessoais", d: "Crie metas de carga num exercício, dias de treino por semana, sequência, peso ou cintura. O progresso é calculado sozinho com o que você registra no site." },
   { page: "metas", sel: "#badgeGrid", t: "Conquistas", d: "Selos que você desbloqueia usando o FITCORE: treinos, recordes, sequências, água, sono e metas. Os bloqueados mostram quanto falta." },
@@ -1880,7 +1938,7 @@ function showTourStep(dir) {
     if (!e) { if (tourI < tourSteps.length - 1 || dir === -1) { tourMove(dir === -1 ? -1 : 1); } else endTour(); return; }
     tourEl = e;
     const r = e.getBoundingClientRect(), mob = window.matchMedia("(max-width:600px)").matches;
-    const top = r.top + window.scrollY - (mob ? 72 : Math.max(80, (innerHeight - Math.min(r.height, innerHeight * .55)) / 2 - 60));
+    const cover = tourTopCover(e), top = r.top + window.scrollY - Math.max(cover + 12, mob ? 0 : (innerHeight - Math.min(r.height, innerHeight * .55)) / 2 - 60);
     window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     text("tourCount", "Passo " + (tourI + 1) + " de " + tourSteps.length + " · " + PAGE_NAMES[st.page]);
     $("tourBar").style.width = ((tourI + 1) / tourSteps.length * 100) + "%";
@@ -1890,6 +1948,13 @@ function showTourStep(dir) {
     placeTour(); setTimeout(placeTour, 450);
     $("tourNextBtn").focus({ preventScroll: true });
   }, current === st.page ? 30 : 120);
+}
+function tourTopCover(target) {
+  let h = 0;
+  try { const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;height:var(--sat,0px);visibility:hidden"; document.body.append(pr); h = pr.getBoundingClientRect().height; pr.remove(); } catch {}
+  const sec = target && target.closest(".page"), tabs = sec && sec.querySelector(":scope > .tabs");
+  if (tabs && !target.closest(".tabs")) h += tabs.getBoundingClientRect().height;
+  return h;
 }
 function placeTour() {
   if (!tourOn || !tourEl) return;
@@ -2245,7 +2310,7 @@ const WD = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Doming
 let planDay = (new Date().getDay() + 6) % 7;
 function fillFoodSel(sel, q) {
   const prev = sel.value, n = norm(q.trim()); sel.replaceChildren();
-  catalog().forEach((f, i) => { if (!n || norm(f[0]).includes(n)) sel.add(new Option(f[0], i)); });
+  catalog().map((f, i) => [f, i]).filter(([f]) => !n || norm(f[0]).includes(n)).sort((a, b) => a[0][0].localeCompare(b[0][0], "pt-BR")).forEach(([f, i]) => sel.add(new Option(f[0], i)));
   if (!sel.options.length) { const o = new Option("Nenhum alimento encontrado", ""); o.disabled = true; sel.add(o); }
   if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
 }
@@ -3045,6 +3110,55 @@ async function loadAdmin() {
 }
 actions.admRefresh = loadAdmin;
 
+// ============ RELATÓRIO DO MÊS ============
+let monOff = 0;
+function monthDays(off) {
+  const b = new Date(); b.setDate(1); b.setMonth(b.getMonth() - off);
+  const y = b.getFullYear(), m = b.getMonth(), n = new Date(y, m + 1, 0).getDate(), out = [];
+  for (let d = 1; d <= n; d++) out.push(y + "-" + pad(m + 1) + "-" + pad(d));
+  return { label: b.toLocaleDateString("pt-BR", { month: "long", year: "numeric" }), days: out };
+}
+function drawBars(svgId, days, vals, target, color, unit, dec) {
+  const sv = $(svgId); if (!sv) return; const W = sv.clientWidth, H = sv.clientHeight; if (!W || !H) return;
+  const max = Math.max(target || 0, ...vals.map(v => v || 0), 1) * 1.1, L = 34, R = 6, T = 8, B = 22, cw = W - L - R, ch = H - T - B, bw = cw / days.length;
+  const y = v => T + ch - v / max * ch; let g = "";
+  for (let i = 0; i <= 3; i++) { const v = max * i / 3, yy = y(v); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" style="stroke:var(--border)"/><text x="' + (L - 5) + '" y="' + (yy + 4) + '" text-anchor="end">' + (v >= 1000 ? fmt(v / 1000, 1) + "k" : fmt(v, 0)) + '</text>'; }
+  days.forEach((d, i) => {
+    const v = vals[i] || 0, x = L + i * bw + bw * 0.18, w = Math.max(1, bw * 0.64);
+    if (v > 0) g += '<rect x="' + x.toFixed(1) + '" y="' + y(v).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (T + ch - y(v)).toFixed(1) + '" rx="' + Math.min(3, w / 2) + '" style="fill:' + color + '"><title>' + esc(shortDate(d) + ": " + fmt(v, dec || 0) + " " + unit) + '</title></rect>';
+    const dn = +d.slice(8); if (dn === 1 || dn % 5 === 0) g += '<text x="' + (L + i * bw + bw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + dn + '</text>';
+  });
+  if (target) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(target) + '" y2="' + y(target) + '" style="stroke:var(--text);stroke-dasharray:4 4;opacity:.6"/>';
+  sv.innerHTML = g;
+}
+function renderMonth() {
+  const { label, days } = monthDays(monOff); text("monLabel", label.charAt(0).toUpperCase() + label.slice(1)); $("monNextBtn").disabled = monOff === 0;
+  const upto = days.filter(d => d <= today()), tot = days.map(d => sumDay(d)), kcal = tot.map(t => t.calories), prot = tot.map(t => t.protein);
+  const wat = days.map(d => +waters[d] || 0), slp = days.map(d => { const x = sleeps.find(z => z.date === d); return x ? +x.hours : 0; });
+  const avg = a => { const v = a.filter(x => x > 0); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+  const trainDays = new Set([...workouts.filter(w => days.includes(w.date)).map(w => w.date), ...cardio.filter(c => days.includes(c.date)).map(c => c.date)]).size;
+  const cardMin = cardio.filter(c => days.includes(c.date)).reduce((t, c) => t + (+c.min || 0), 0);
+  const active = upto.filter(d => hasActivity(d)).length, wts = progress.filter(p => days.includes(p.date) && +p.weight > 0);
+  const kpi = (lab, val, sub) => { const c = el("div", "card"); c.append(el("div", "stat-label", lab), el("div", "value", val), el("p", "muted", sub)); return c; };
+  $("monKpis").replaceChildren(
+    kpi("Dias com registro", active + " de " + upto.length, upto.length ? Math.round(active / upto.length * 100) + "% do mês até hoje" : ""),
+    kpi("Dias de treino", String(trainDays), cardMin ? fmt(cardMin, 0) + " min de cardio" : "musculação e cardio"),
+    kpi("Calorias (média)", avg(kcal) == null ? "--" : fmt(avg(kcal), 0), profile ? "meta: " + fmt(profile.calories, 0) + " kcal" : "nos dias com registro"),
+    kpi("Proteína (média)", avg(prot) == null ? "--" : fmt(avg(prot), 0) + " g", profile ? "meta: " + profile.protein + " g" : "nos dias com registro"),
+    kpi("Água (média)", avg(wat) == null ? "--" : fmt(avg(wat) / 1000, 1) + " L", "meta batida em " + wat.filter(v => v >= waterTarget).length + " dias"),
+    kpi("Sono (média)", avg(slp) == null ? "--" : fmt(avg(slp), 1) + " h", slp.filter(v => v >= 7).length + " noites com 7 h ou mais"),
+    kpi("Peso", wts.length ? fmt(wts[wts.length - 1].weight) + " kg" : "--", wts.length > 1 ? "variação no mês: " + signed(wts[wts.length - 1].weight - wts[0].weight, "kg") : "registre o peso para ver a variação"),
+    kpi("Recordes de carga", String(workouts.filter(w => days.includes(w.date)).filter(w => { const n = norm(w.exercise), prev = workouts.filter(x => norm(x.exercise) === n && x.date < w.date).map(x => +x.load || 0); return prev.length && w.load > Math.max(...prev); }).length), "superados neste mês")
+  );
+  drawBars("monKcal", days, kcal, profile && profile.calories, "var(--lime)", "kcal");
+  drawBars("monProt", days, prot, profile && profile.protein, "var(--green)", "g");
+  drawBars("monWater", days, wat, waterTarget, "var(--blue)", "ml");
+  drawBars("monSleep", days, slp, 7, "var(--purple)", "h", 1);
+}
+const roMonth = new ResizeObserver(() => renderMonth());
+["monKcal", "monProt", "monWater", "monSleep"].forEach(id => roMonth.observe($(id)));
+Object.assign(actions, { monPrev: () => { monOff++; renderMonth(); }, monNext: () => { if (monOff > 0) { monOff--; renderMonth(); } } });
+
 // ============ METAS E CONQUISTAS ============
 let badgeSilent = true;
 function later(msg) { setTimeout(() => notify(msg), 1700); }
@@ -3197,7 +3311,7 @@ function renderBadges() {
 }
 
 // ============ INICIALIZAÇÃO ============
-function renderAll() { renderProfile(); renderFoods(); renderDashboard(); renderTraining(); renderPlans(); renderHeat(); renderLoadOptions(); renderWater(); renderProgress(); renderSleep(); renderCustom(); renderFavs(); renderGoals(); renderBadges(); renderLib(); renderWeekTable(); renderPlanner(); renderCheckin(); renderCardio(); renderSteps(); renderPrograms(); }
+function renderAll() { renderProfile(); renderFoods(); renderDashboard(); renderTraining(); renderPlans(); renderHeat(); renderLoadOptions(); renderWater(); renderProgress(); renderSleep(); renderCustom(); renderFavs(); renderGoals(); renderBadges(); renderLib(); renderWeekTable(); renderPlanner(); renderCheckin(); renderCardio(); renderSteps(); renderPrograms(); renderMonth(); }
 function renderOnce() { renderReminders(); }
 function fillForms() {
   ["progressDate", "sleepDate"].forEach(id => { $(id).value = today(); $(id).max = today(); });
