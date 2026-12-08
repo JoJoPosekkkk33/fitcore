@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0a0d12">
 <meta property="og:title" content="FITCORE: seu treino e sua dieta no mesmo app">
 <meta property="og:description" content="Grátis para Android e iPhone. Calorias, treinos, água, sono e evolução.">
-<meta property="og:image" content="https://jojoposekkkk33.github.io/fitcore/icons/icon-512.png">
+<meta property="og:image" content="https://fitcore-oficial.github.io/fitcore/icons/icon-512.png">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -193,7 +193,7 @@ footer a{color:var(--muted)}
         <h1 class="display">Seu treino.<br>Sua dieta.<br><span class="lime">Um app só.</span></h1>
         <p class="lead">Calorias, macros, treinos, água, sono e evolução do corpo no mesmo lugar. Seus dados ficam salvos na sua conta e aparecem em qualquer aparelho.</p>
         <div class="cta">
-          <a class="btn primary" id="ctaAndroid" href="https://github.com/JoJoPosekkkk33/fitcore/releases/latest/download/FITCORE.apk">
+          <a class="btn primary" id="ctaAndroid" href="https://github.com/fitcore-oficial/fitcore/releases/latest/download/FITCORE.apk">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.4.4 0 00-.69-.4l-1.86 3.22a11.4 11.4 0 00-9.78 0L5.25 5.9a.4.4 0 00-.69.4L6.4 9.48A10.8 10.8 0 001 18h22a10.8 10.8 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg>
             <span class="lbl">Baixar para Android<span class="sub" id="apkInfo">Arquivo APK</span></span>
           </a>
@@ -270,7 +270,7 @@ footer a{color:var(--muted)}
       </div>
 
       <div class="steps" id="stAndroid" role="tabpanel">
-        <div class="step"><h3>Baixe o arquivo</h3><p>Toque no botão abaixo. O arquivo <b>FITCORE.apk</b> vai para seus downloads.</p><a class="btn primary small" href="https://github.com/JoJoPosekkkk33/fitcore/releases/latest/download/FITCORE.apk">Baixar APK</a></div>
+        <div class="step"><h3>Baixe o arquivo</h3><p>Toque no botão abaixo. O arquivo <b>FITCORE.apk</b> vai para seus downloads.</p><a class="btn primary small" href="https://github.com/fitcore-oficial/fitcore/releases/latest/download/FITCORE.apk">Baixar APK</a></div>
         <div class="step"><h3>Abra o arquivo</h3><p>Toque na notificação do download ou abra o app <span class="kbd">Arquivos</span> e toque em <b>FITCORE.apk</b>.</p></div>
         <div class="step"><h3>Permita a instalação</h3><p>Se o Android pedir, toque em <span class="kbd">Configurações</span> e ative <b>Permitir desta fonte</b>. Depois volte.</p></div>
         <div class="step"><h3>Instale e crie a conta</h3><p>Toque em <span class="kbd">Instalar</span>, abra o FITCORE e crie sua conta com e-mail e senha.</p></div>
@@ -335,7 +335,7 @@ footer a{color:var(--muted)}
   const ua = navigator.userAgent;
   const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isAndroid = /Android/i.test(ua);
-  const APK = "https://github.com/JoJoPosekkkk33/fitcore/releases/latest/download/FITCORE.apk";
+  const APK = "https://github.com/fitcore-oficial/fitcore/releases/latest/download/FITCORE.apk";
   const notes = {
     android: $("noteText").textContent,
     ios: "No iPhone, o FITCORE funciona como um app da Tela de Início: abre em tela cheia, tem ícone próprio e funciona sem internet. Precisa ser feito pelo Safari."
@@ -362,7 +362,7 @@ footer a{color:var(--muted)}
   }
 
   // Versão e tamanho do APK mais recente.
-  fetch("https://api.github.com/repos/JoJoPosekkkk33/fitcore/releases/latest").then(r => r.ok ? r.json() : null).then(j => {
+  fetch("https://api.github.com/repos/fitcore-oficial/fitcore/releases/latest").then(r => r.ok ? r.json() : null).then(j => {
     if (!j) return;
     const asset = (j.assets || []).find(a => /\.apk$/i.test(a.name));
     const v = (j.tag_name || "").replace(/^android-v/, "");

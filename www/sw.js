@@ -1,6 +1,6 @@
 // FITCORE: funcionamento sem internet.
 // Ao publicar uma versão nova, aumente o número abaixo para os aparelhos baixarem a atualização.
-const CACHE = "fitcore-v10";
+const CACHE = "fitcore-v11";
 const SHELL = ["./", "./index.html", "./supabase.js", "./manifest.webmanifest", "./privacidade.html",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
