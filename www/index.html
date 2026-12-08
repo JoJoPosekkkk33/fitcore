@@ -3039,7 +3039,9 @@ function stopScan() {
 function scanFound(v) { stopScan(); try { navigator.vibrate && navigator.vibrate(80); } catch {} handleBarcode(v); }
 function loadZXing() {
   if (window.ZXing) return Promise.resolve(window.ZXing);
-  return new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"; sc.onload = () => window.ZXing ? res(window.ZXing) : rej(); sc.onerror = rej; document.head.append(sc); });
+  // Primeiro a cópia que vem junto com o app (funciona sem internet); se não existir, a da internet.
+  const load = src => new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = src; sc.onload = () => window.ZXing ? res(window.ZXing) : rej(); sc.onerror = () => { sc.remove(); rej(); }; document.head.append(sc); });
+  return load("zxing.min.js").catch(() => load("https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"));
 }
 async function webScan() {
   $("scanOv").classList.remove("hidden"); document.body.style.overflow = "hidden"; text("scanMsg", "Abrindo a câmera…");
@@ -3059,7 +3061,13 @@ async function webScan() {
       await zxReader.decodeFromConstraints({ video: { facingMode: "environment" } }, video, (res) => { if (res && res.getText) scanFound(res.getText()); });
     }
   } catch (e) {
-    text("scanMsg", "Não deu para usar a câmera. Permita o acesso à câmera ou digite o código.");
+    const n = e && e.name;
+    let msg = "Não deu para abrir a câmera. Toque em \"Digitar o código\" ou tente de novo.";
+    if (n === "NotAllowedError" || n === "SecurityError") msg = isIOSDev() ? "A câmera está bloqueada. No iPhone: Ajustes → Safari (ou FITCORE) → Câmera → Permitir. Depois toque de novo no leitor." : (capNative ? "A câmera está bloqueada. Vá em Configurações do Android → Apps → FITCORE → Permissões → Câmera → Permitir." : "A câmera está bloqueada. Toque no cadeado ao lado do endereço do site e permita a câmera.");
+    else if (n === "NotFoundError" || n === "OverconstrainedError") msg = "Não encontramos uma câmera neste aparelho. Digite o código de barras.";
+    else if (n === "NotReadableError") msg = "A câmera está sendo usada por outro app. Feche o outro app e tente de novo.";
+    else if (!n) msg = "Não deu para carregar o leitor. Verifique a internet ou digite o código.";
+    text("scanMsg", msg);
   }
 }
 async function scanManual() {
@@ -3072,13 +3080,18 @@ async function scanBarcode() {
   const bs = capNative && window.Capacitor.Plugins && window.Capacitor.Plugins.BarcodeScanner;
   if (bs) {
     try {
-      const av = await bs.isGoogleBarcodeScannerModuleAvailable();
-      if (!av || !av.available) { await bs.installGoogleBarcodeScannerModule(); return notify("Preparando o leitor pela primeira vez. Aguarde alguns segundos e toque de novo."); }
-      const r = await bs.scan({ formats: ["EAN_13", "EAN_8", "UPC_A", "UPC_E"] });
-      const v = r && r.barcodes && r.barcodes[0] && (r.barcodes[0].rawValue || r.barcodes[0].displayValue);
-      if (v) handleBarcode(v);
-    } catch (e) { if (!/cancel/i.test(String(e && (e.message || e.code)))) scanManual(); }
-    return;
+      // Leitor do Google: se ainda não estiver instalado no aparelho, baixa em segundo plano e usa a câmera do próprio app.
+      let av = null; try { av = await bs.isGoogleBarcodeScannerModuleAvailable(); } catch {}
+      if (av && av.available) {
+        const r = await bs.scan({ formats: ["EAN_13", "EAN_8", "UPC_A", "UPC_E"] });
+        const v = r && r.barcodes && r.barcodes[0] && (r.barcodes[0].rawValue || r.barcodes[0].displayValue);
+        if (v) handleBarcode(v);
+        return;
+      }
+      try { bs.installGoogleBarcodeScannerModule().catch(() => {}); } catch {}
+    } catch (e) { if (/cancel/i.test(String(e && (e.message || e.code)))) return; }
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) return webScan();
+    return scanManual();
   }
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) return webScan();
   scanManual();
