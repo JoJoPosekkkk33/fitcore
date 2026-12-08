@@ -785,7 +785,30 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
     </div>
     <div class="card"><h3>Minhas metas</h3><div id="goalList"></div></div>
   </div>
-  <div class="heading"><h2>Conquistas</h2><p class="muted" id="badgeSum"></p></div>
+  <div class="heading" data-tab="Desafios"><h2>Desafios entre amigos</h2><p class="muted">Monte um grupo, chame os amigos e veja quem é mais constante na semana.</p></div>
+  <div id="chWrap">
+    <style>
+    .ch-rules{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+    .ch-rules span{background:var(--panel2,#161b24);border:1px solid var(--border);border-radius:99px;padding:6px 12px;font-size:13px;color:var(--muted)}
+    .ch-rules b{color:var(--text)}
+    .ch-group{margin-bottom:16px}
+    .ch-code{font-family:ui-monospace,monospace;font-weight:800;letter-spacing:.12em;color:var(--green);font-size:16px}
+    .ch-row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+    .ch-row:last-child{border:0}
+    .ch-pos{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--panel2,#161b24);font-size:14px}
+    .ch-row.p1 .ch-pos{background:#b9f83e;color:#0a0d12}.ch-row.p2 .ch-pos{background:#cbd5e1;color:#0a0d12}.ch-row.p3 .ch-pos{background:#d6a26a;color:#0a0d12}
+    .ch-row.me{background:linear-gradient(90deg,rgba(185,248,62,.08),transparent);border-radius:10px}
+    .ch-name{font-weight:700}.ch-sub{color:var(--muted);font-size:12.5px}
+    .ch-pts{font-weight:800;font-size:18px;text-align:right}.ch-pts small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+    </style>
+    <div class="card" id="chIntro">
+      <div class="ch-rules"><span>🏋️ Dia de treino ou cardio <b>10 pts</b></span><span>💧 Meta de água batida <b>5 pts</b></span><span>🍽️ Dia com refeições registradas <b>3 pts</b></span><span>😴 Noite com 7 h ou mais <b>3 pts</b></span></div>
+      <p class="muted" id="chMsg">A pontuação zera toda segunda-feira. Só os pontos e o apelido aparecem para o grupo: suas refeições, pesos e medidas continuam só seus.</p>
+      <div class="actions" id="chActions"><button class="btn" data-act="chCreate">Criar grupo</button><button class="btn secondary" data-act="chJoin">Entrar com código</button></div>
+    </div>
+    <div id="chGroups"></div>
+  </div>
+  <div class="heading" data-tab="Conquistas"><h2>Conquistas</h2><p class="muted" id="badgeSum"></p></div>
   <div class="badges" id="badgeGrid"></div>
 </section>
 
@@ -1164,6 +1187,7 @@ function render(p) {
   document.querySelectorAll("[data-go]").forEach(b => { if (b.classList.contains("nav-btn") || b.classList.contains("bn")) { if (b.dataset.go === p) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); } });
   closeMenu(); window.scrollTo(0, 0); renderAll();
   if (p === "admin") loadAdmin();
+  if (p === "metas") { try { renderChallenges(); } catch {} }
 }
 function go(p) { try { if (location.hash.slice(1) !== p) location.hash = p; } catch {} if (current !== p) render(p); }
 window.addEventListener("hashchange", () => { const p = location.hash.slice(1); if (p !== current) render(p); });
@@ -1899,6 +1923,7 @@ const TOUR = [
   { page: "evolucao", sel: "#monKpis", t: "Relatório do mês", d: "Na aba Mês você vê o mês inteiro: médias de calorias, proteína, água e sono, dias de treino e gráficos dia a dia. Use as setas para ver meses anteriores." },
   { page: "sono", sel: "#sleepForm", up: ".card", t: "Sono", d: "Registre as horas dormidas e a qualidade. Ao lado ficam os últimos 7 dias com a média; no histórico, cada noite pode ser editada." },
   { page: "metas", sel: "#goalForm", up: ".card", t: "Metas pessoais", d: "Crie metas de carga num exercício, dias de treino por semana, sequência, peso ou cintura. O progresso é calculado sozinho com o que você registra no site." },
+  { page: "metas", sel: "#chIntro", t: "Desafios entre amigos", d: "Crie um grupo e mande o código para os amigos entrarem. Cada semana tem um ranking: treino vale 10 pontos, meta de água 5, refeições registradas 3 e noite bem dormida 3. O grupo só vê seu apelido e seus pontos." },
   { page: "metas", sel: "#badgeGrid", t: "Conquistas", d: "Selos que você desbloqueia usando o FITCORE: treinos, recordes, sequências, água, sono e metas. Os bloqueados mostram quanto falta." },
   { page: "ajustes", sel: "#remCard", t: "Lembretes", d: "No app Android ou no iPhone (com o FITCORE na Tela de Início), ligue os lembretes de água, refeições, treino e sono e escolha os horários. Eles chegam como notificação mesmo com o app fechado." },
   { page: "ajustes", sel: "#syncText", up: ".card", t: "Sincronização", d: "Seus dados ficam salvos na nuvem e aparecem em qualquer aparelho: pela sua conta Claude quando o FITCORE é aberto no Claude, ou pela conta FITCORE no app. Aqui você vê a última sincronização." },
@@ -2692,7 +2717,7 @@ function startSupa() {
   backend = supaBackend();
   sb.auth.getSession().then(({ data }) => { supaUser = data && data.session ? data.session.user : null; renderAccount(); if (supaUser) syncNow(true); else setSync("login"); }).catch(() => setSync("error"));
   sb.auth.onAuthStateChange((ev, session) => {
-    const was = supaUser; supaUser = session ? session.user : null; renderAccount(); try { renderReminders(); } catch {}
+    const was = supaUser; supaUser = session ? session.user : null; renderAccount(); try { renderReminders(); } catch {} if (current === "metas") setTimeout(() => { try { renderChallenges(); } catch {} }, 800);
     if (supaUser && !was && pushCapable() && Notification.permission === "granted") setTimeout(() => applyReminders(true), 2500);
     if (supaUser && !was) { syncNow(false).then(() => setTimeout(tutAfterLogin, 50)); }
     if (!supaUser && was) setSync("login");
@@ -2722,7 +2747,7 @@ Object.assign(actions, {
 });
 
 // ============ ABAS NAS PÁGINAS LONGAS ============
-const TAB_FIRST = { alimentacao: "Diário", treinos: "Registrar", evolucao: "Medidas" };
+const TAB_FIRST = { alimentacao: "Diário", treinos: "Registrar", evolucao: "Medidas", metas: "Metas" };
 function buildTabs() {
   Object.keys(TAB_FIRST).forEach(pid => {
     const sec = $(pid), kids = [...sec.children], head = kids.find(k => k.classList.contains("heading")), panes = []; let cur = null;
@@ -2957,6 +2982,95 @@ if (lnPlugin()) {
   try { lnPlugin().addListener("localNotificationActionPerformed", ev => { const pg = ev && ev.notification && ev.notification.extra && ev.notification.extra.page; if (pg && PAGES.includes(pg)) go(pg); }); } catch {}
   setTimeout(() => applyReminders(true), 1500);
 }
+
+// ============ DESAFIOS ENTRE AMIGOS ============
+function weekMonday(off) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 7 * (off || 0)); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function weekScore(mon) {
+  const days = [...Array(7)].map((_, i) => shiftDay(mon, i)).filter(d => d <= today());
+  const train = days.filter(d => workouts.some(w => w.date === d) || cardio.some(c => c.date === d)).length;
+  const water = days.filter(d => (+waters[d] || 0) >= waterTarget).length;
+  const food = days.filter(d => arr(foods[d]).length > 0).length;
+  const sleep = days.filter(d => sleeps.some(x => x.date === d && +x.hours >= 7)).length;
+  return { train_days: train, water_days: water, food_days: food, sleep_days: sleep, points: train * 10 + water * 5 + food * 3 + sleep * 3 };
+}
+const chOk = () => !!(sb && supaUser && backend && backend.name === "nuvem");
+let chTimer = null, chLastSent = "", chGroupsCache = [];
+function chQueuePush() { if (!chOk()) return; clearTimeout(chTimer); chTimer = setTimeout(chPush, 4000); }
+async function chPush() {
+  if (!chOk()) return;
+  const week = weekMonday(0), sc = weekScore(week), sig = week + JSON.stringify(sc);
+  if (sig === chLastSent) return;
+  try { const { error } = await sb.from("fitcore_scores").upsert({ user_id: supaUser.id, week, ...sc, updated_at: new Date().toISOString() }); if (!error) chLastSent = sig; } catch {}
+}
+const chErr = e => { const m = String(e && (e.message || e)); return /nao_encontrado/.test(m) ? "Código não encontrado. Confira as letras." : /cheio/.test(m) ? "Esse grupo já está cheio (50 pessoas)." : /limite/.test(m) ? "Você já criou 10 grupos, o máximo." : "Não foi possível agora. Verifique a internet e tente de novo."; };
+const chNickDefault = () => String(user && user.name || "").trim().slice(0, 24) || "Atleta";
+async function renderChallenges() {
+  if (!$("chGroups")) return;
+  const ok = chOk();
+  $("chActions").classList.toggle("hidden", !ok);
+  if (!ok) { text("chMsg", inClaudeViewer || !sb ? "Os desafios funcionam no app FITCORE (Android, iPhone ou navegador), com sua conta." : "Entre na sua conta em Configurações para participar dos desafios com seus amigos."); $("chGroups").replaceChildren(); return; }
+  text("chMsg", "A pontuação zera toda segunda-feira. Só os pontos e o apelido aparecem para o grupo: suas refeições, pesos e medidas continuam só seus.");
+  await chPush();
+  let groups = [], members = [], scores = [];
+  try {
+    const g = await sb.from("fitcore_groups").select("id,name,code,owner").order("created_at");
+    if (g.error) throw g.error; groups = g.data || [];
+    if (groups.length) {
+      const m = await sb.from("fitcore_members").select("group_id,user_id,nick").in("group_id", groups.map(x => x.id)); members = m.data || [];
+      const ids = [...new Set(members.map(x => x.user_id))];
+      const s2 = await sb.from("fitcore_scores").select("user_id,train_days,water_days,food_days,sleep_days,points").eq("week", weekMonday(0)).in("user_id", ids); scores = s2.data || [];
+    }
+  } catch { $("chGroups").replaceChildren(el("p", "muted", "Não foi possível carregar os grupos agora.")); return; }
+  chGroupsCache = groups;
+  const box = $("chGroups"); box.replaceChildren();
+  if (!groups.length) { box.append(el("p", "muted", "Você ainda não está em nenhum grupo. Crie um e mande o código para os amigos, ou entre com o código que alguém te passou.")); return; }
+  groups.forEach(g => {
+    const card = el("div", "card ch-group"), head = el("div", "card-head");
+    const t = el("div"); t.append(el("h3", null, g.name)); const cd = el("div", "ch-sub"); cd.append("Código: "); cd.append(el("span", "ch-code", g.code)); t.append(cd);
+    const btns = el("div", "actions"); btns.style.margin = "0";
+    const inv = el("button", "btn small", "Convidar"); inv.type = "button"; inv.onclick = () => chInvite(g);
+    const out = el("button", "btn small secondary", g.owner === supaUser.id ? "Apagar grupo" : "Sair"); out.type = "button"; out.onclick = () => chLeave(g);
+    btns.append(inv, out); head.append(t, btns); card.append(head);
+    const rows = members.filter(m => m.group_id === g.id).map(m => ({ ...m, s: scores.find(x => x.user_id === m.user_id) || { points: 0, train_days: 0, water_days: 0, food_days: 0, sleep_days: 0 } })).sort((a, b) => b.s.points - a.s.points || a.nick.localeCompare(b.nick));
+    let pos = 0, last = null;
+    rows.forEach((r, i) => {
+      if (r.s.points !== last) { pos = i + 1; last = r.s.points; }
+      const row = el("div", "ch-row" + (pos <= 3 && r.s.points > 0 ? " p" + pos : "") + (r.user_id === supaUser.id ? " me" : ""));
+      const nm = el("div"); nm.append(el("div", "ch-name", r.nick + (r.user_id === supaUser.id ? " (você)" : "")), el("div", "ch-sub", "🏋️ " + r.s.train_days + "  💧 " + r.s.water_days + "  🍽️ " + r.s.food_days + "  😴 " + r.s.sleep_days));
+      const pts = el("div", "ch-pts", String(r.s.points)); pts.append(el("small", null, "pontos"));
+      row.append(el("div", "ch-pos", String(pos)), nm, pts); card.append(row);
+    });
+    if (rows.length === 1) card.append(el("p", "muted", "Só você por enquanto. Toque em Convidar e mande o código para seus amigos."));
+    box.append(card);
+  });
+}
+async function chInvite(g) {
+  const msg = "Bora competir no FITCORE? Entre no meu grupo \"" + g.name + "\" com o código " + g.code + ".\nBaixe o app: https://fitcore-oficial.github.io/fitcore/baixar/\nDepois vá em Metas → Desafios → Entrar com código.";
+  try { if (navigator.share) { await navigator.share({ text: msg }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(msg); notify("Convite copiado! Cole no WhatsApp para seus amigos."); } catch { notify("Código do grupo: " + g.code); }
+}
+async function chLeave(g) {
+  const own = g.owner === supaUser.id;
+  if (!await ask(own ? "Apagar o grupo \"" + g.name + "\"? Todos os participantes saem dele." : "Sair do grupo \"" + g.name + "\"?", own ? "Apagar" : "Sair")) return;
+  try {
+    const r = own ? await sb.from("fitcore_groups").delete().eq("id", g.id) : await sb.from("fitcore_members").delete().eq("group_id", g.id).eq("user_id", supaUser.id);
+    if (r.error) throw r.error; notify(own ? "Grupo apagado." : "Você saiu do grupo."); renderChallenges();
+  } catch (e) { notify(chErr(e)); }
+}
+Object.assign(actions, {
+  chCreate: async () => {
+    if (!chOk()) return notify("Entre na sua conta para criar um grupo.");
+    const v = await editDialog("Criar grupo", [{ id: "name", label: "Nome do grupo", value: "", maxLength: 40 }, { id: "nick", label: "Seu apelido no ranking", value: chNickDefault(), maxLength: 24 }]);
+    if (!v || !v.name.trim() || !v.nick.trim()) return;
+    try { const { data, error } = await sb.rpc("fitcore_create_group", { p_name: v.name, p_nick: v.nick }); if (error) throw error; await renderChallenges(); notify("Grupo criado! Código: " + data.code); const g = chGroupsCache.find(x => x.id === data.id); if (g) chInvite(g); } catch (e) { notify(chErr(e)); }
+  },
+  chJoin: async () => {
+    if (!chOk()) return notify("Entre na sua conta para entrar num grupo.");
+    const v = await editDialog("Entrar com código", [{ id: "code", label: "Código do grupo (6 letras)", value: "", maxLength: 6 }, { id: "nick", label: "Seu apelido no ranking", value: chNickDefault(), maxLength: 24 }]);
+    if (!v || !v.code.trim() || !v.nick.trim()) return;
+    try { const { data, error } = await sb.rpc("fitcore_join_group", { p_code: v.code, p_nick: v.nick }); if (error) throw error; notify("Você entrou no grupo " + data.name + "!"); renderChallenges(); } catch (e) { notify(chErr(e)); }
+  }
+});
 
 // ============ PRIMEIROS PASSOS ============
 function stepList() {
@@ -3378,7 +3492,7 @@ function renderBadges() {
 }
 
 // ============ INICIALIZAÇÃO ============
-function renderAll() { renderProfile(); renderFoods(); renderDashboard(); renderTraining(); renderPlans(); renderHeat(); renderLoadOptions(); renderWater(); renderProgress(); renderSleep(); renderCustom(); renderFavs(); renderGoals(); renderBadges(); renderLib(); renderWeekTable(); renderPlanner(); renderCheckin(); renderCardio(); renderSteps(); renderPrograms(); renderMonth(); }
+function renderAll() { renderProfile(); renderFoods(); renderDashboard(); renderTraining(); renderPlans(); renderHeat(); renderLoadOptions(); renderWater(); renderProgress(); renderSleep(); renderCustom(); renderFavs(); renderGoals(); renderBadges(); renderLib(); renderWeekTable(); renderPlanner(); renderCheckin(); renderCardio(); renderSteps(); renderPrograms(); renderMonth(); try { chQueuePush(); } catch {} }
 function renderOnce() { renderReminders(); }
 function fillForms() {
   ["progressDate", "sleepDate"].forEach(id => { $(id).value = today(); $(id).max = today(); });
