@@ -2661,7 +2661,7 @@ function supaBackend() {
 function authMsg(e) {
   const m = String(e && e.message || "");
   if (/invalid login/i.test(m)) return "Email ou senha incorretos.";
-  if (/not confirmed/i.test(m)) return "Confirme seu email pelo link que enviamos antes de entrar.";
+  if (/not confirmed/i.test(m)) return "Confirme seu email pelo link que enviamos antes de entrar. Se não achar o email, olhe na pasta Spam.";
   if (/already registered|already been registered/i.test(m)) return "Esse email já tem conta. Use \"Entrar\".";
   if (/password/i.test(m) && /6|weak|short/i.test(m)) return "A senha precisa ter pelo menos 6 caracteres.";
   if (/rate|too many|security purposes|seconds/i.test(m)) return "Muitas tentativas seguidas. Espere 1 minuto e tente de novo.";
@@ -2705,9 +2705,9 @@ async function supaAuthRun(mode, emailIn, pwIn, msgId) {
     else if (mode === "up") {
       const { data, error } = await sb.auth.signUp({ email, password: pw, options: { emailRedirectTo: "https://fitcore-oficial.github.io/fitcore/" } }); if (error) throw error;
       if (data && data.user && Array.isArray(data.user.identities) && !data.user.identities.length) throw { message: "already registered" };
-      say(data.session ? "Conta criada e conectada!" : "Conta criada! Abra o email que enviamos e toque no link para confirmar. Depois volte aqui e toque em \"Já tenho conta\".");
+      say(data.session ? "Conta criada e conectada!" : "Conta criada! Abra o email do FITCORE e toque em \"Confirmar meu e-mail\". Se não achar, olhe na pasta Spam. Depois volte aqui e toque em \"Já tenho conta\".");
     }
-    else { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: "https://fitcore-oficial.github.io/fitcore/" }); if (error) throw error; say("Se esse email tiver conta, enviamos um link para criar uma nova senha."); }
+    else { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: "https://fitcore-oficial.github.io/fitcore/" }); if (error) throw error; say("Se esse email tiver conta, enviamos um link para criar uma nova senha. Se não achar, olhe na pasta Spam."); }
   } catch (e) { say(authMsg(e)); }
 }
 function startSupa() {
