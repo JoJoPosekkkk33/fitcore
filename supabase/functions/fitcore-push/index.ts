@@ -12,7 +12,7 @@ function init() {
   if (!ready) ready = (async () => {
     const { data, error } = await sb.rpc("fitcore_push_secrets");
     if (error || !data) throw new Error("segredos indisponíveis");
-    webpush.setVapidDetails("https://fitcore-oficial.github.io/fitcore/", data.fitcore_vapid_public, data.fitcore_vapid_private);
+    webpush.setVapidDetails("https://fitcoreoficial.com.br/", data.fitcore_vapid_public, data.fitcore_vapid_private);
     return { cron: data.fitcore_cron_key };
   })();
   return ready;

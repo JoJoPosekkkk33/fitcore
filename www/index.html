@@ -2703,11 +2703,11 @@ async function supaAuthRun(mode, emailIn, pwIn, msgId) {
   try {
     if (mode === "in") { const { error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; say("Conectado! Sincronizando seus dados…"); }
     else if (mode === "up") {
-      const { data, error } = await sb.auth.signUp({ email, password: pw, options: { emailRedirectTo: "https://fitcore-oficial.github.io/fitcore/" } }); if (error) throw error;
+      const { data, error } = await sb.auth.signUp({ email, password: pw, options: { emailRedirectTo: "https://fitcoreoficial.com.br/" } }); if (error) throw error;
       if (data && data.user && Array.isArray(data.user.identities) && !data.user.identities.length) throw { message: "already registered" };
       say(data.session ? "Conta criada e conectada!" : "Conta criada! Abra o email do FITCORE e toque em \"Confirmar meu e-mail\". Se não achar, olhe na pasta Spam. Depois volte aqui e toque em \"Já tenho conta\".");
     }
-    else { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: "https://fitcore-oficial.github.io/fitcore/" }); if (error) throw error; say("Se esse email tiver conta, enviamos um link para criar uma nova senha. Se não achar, olhe na pasta Spam."); }
+    else { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: "https://fitcoreoficial.com.br/" }); if (error) throw error; say("Se esse email tiver conta, enviamos um link para criar uma nova senha. Se não achar, olhe na pasta Spam."); }
   } catch (e) { say(authMsg(e)); }
 }
 function startSupa() {
@@ -2887,7 +2887,7 @@ function renderReminders() {
   if (!ok) {
     if (isIOSDev() && !isStandalone() && !capNative) intro = "No iPhone, os lembretes funcionam com o FITCORE na Tela de Início: no Safari, toque em Compartilhar → Adicionar à Tela de Início, abra o app pelo ícone e volte aqui.";
     else if (pushCapable() && !supaUser) intro = "Entre na sua conta (acima) para ligar os lembretes. Eles chegam como notificação, mesmo com o app fechado.";
-    else intro = "Os lembretes funcionam no app Android e no iPhone. Baixe em fitcore-oficial.github.io/fitcore/baixar";
+    else intro = "Os lembretes funcionam no app Android e no iPhone. Baixe em fitcoreoficial.com.br/baixar";
   } else if (!lnPlugin() && "Notification" in window && Notification.permission === "denied") intro = "As notificações estão bloqueadas para o FITCORE. Libere nos ajustes do aparelho (no iPhone: Ajustes → Notificações → FITCORE) e salve de novo.";
   text("remIntro", intro);
   if (!ok) return;
@@ -3045,7 +3045,7 @@ async function renderChallenges() {
   });
 }
 async function chInvite(g) {
-  const msg = "Bora competir no FITCORE? Entre no meu grupo \"" + g.name + "\" com o código " + g.code + ".\nBaixe o app: https://fitcore-oficial.github.io/fitcore/baixar/\nDepois vá em Metas → Desafios → Entrar com código.";
+  const msg = "Bora competir no FITCORE? Entre no meu grupo \"" + g.name + "\" com o código " + g.code + ".\nBaixe o app: https://fitcoreoficial.com.br/baixar/\nDepois vá em Metas → Desafios → Entrar com código.";
   try { if (navigator.share) { await navigator.share({ text: msg }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(msg); notify("Convite copiado! Cole no WhatsApp para seus amigos."); } catch { notify("Código do grupo: " + g.code); }
 }
