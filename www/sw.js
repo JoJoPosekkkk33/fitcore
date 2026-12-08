@@ -1,6 +1,6 @@
 // FITCORE: funcionamento sem internet.
 // Ao publicar uma versão nova, aumente o número abaixo para os aparelhos baixarem a atualização.
-const CACHE = "fitcore-v8";
+const CACHE = "fitcore-v9";
 const SHELL = ["./", "./index.html", "./supabase.js", "./manifest.webmanifest", "./privacidade.html",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
@@ -20,10 +20,14 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET" || url.hostname.endsWith("supabase.co")) return;
 
   // Páginas: tenta a internet primeiro (pega atualizações) e usa a cópia salva se estiver sem conexão.
+  // Só a página do app vira a cópia offline; outras páginas (download, privacidade) têm a sua.
   if (req.mode === "navigate") {
+    const scope = new URL(self.registration.scope).pathname;
+    const isApp = url.pathname === scope || url.pathname === scope + "index.html";
     e.respondWith(fetch(req).then(r => {
-      const copy = r.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); return r;
-    }).catch(() => caches.match("./index.html")));
+      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(isApp ? "./index.html" : req, copy)); }
+      return r;
+    }).catch(() => caches.match(isApp ? "./index.html" : req).then(hit => hit || caches.match("./index.html"))));
     return;
   }
 

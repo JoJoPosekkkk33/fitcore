@@ -38,7 +38,9 @@ jobs:
         run: cp -r android-res/* android/app/src/main/res/
 
       - name: Copiar o app para o projeto Android
-        run: npx cap sync android
+        run: |
+          rm -rf www/baixar
+          npx cap sync android
 
       - name: Leitor de código de barras (Google)
         run: |
