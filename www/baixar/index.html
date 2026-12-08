@@ -95,7 +95,23 @@ section{padding:96px 0}
 .feat p{color:var(--muted);font-size:15px}
 
 /* telas */
-.screens{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 20px 28px;margin:0 -20px;scrollbar-width:none}
+.gallery{position:relative}
+.screens{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 20px 28px;margin:0 -20px;scrollbar-width:none;cursor:grab;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.screens.drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
+.screens.drag img{pointer-events:none}
+.shot img{-webkit-user-drag:none;user-select:none}
+.gnav{position:absolute;top:calc(50% - 50px);translate:0 -50%;z-index:3;width:54px;height:54px;border-radius:50%;border:1px solid var(--line);background:rgba(16,20,27,.9);backdrop-filter:blur(8px);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:background .2s,opacity .2s,transform .15s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.gnav:hover{background:var(--lime);color:#0a0d12;border-color:var(--lime)}
+.gnav:active{transform:scale(.92)}
+.gnav:disabled{opacity:0;pointer-events:none}
+.gnav svg{width:24px;height:24px}
+.gnav.prev{left:-8px}.gnav.next{right:-8px}
+.gfoot{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:6px}
+.dots{display:flex;gap:8px}
+.dots button{width:9px;height:9px;border-radius:99px;border:0;padding:0;background:#2b3442;cursor:pointer;transition:width .25s,background .25s}
+.dots button[aria-current=true]{width:28px;background:var(--lime)}
+.ghint{font-size:13px;color:var(--muted);display:none;align-items:center;gap:6px}
+@media (max-width:900px){.gnav{display:none}.ghint{display:inline-flex}}
 .screens::-webkit-scrollbar{display:none}
 .shot{flex:none;width:250px;scroll-snap-align:center;text-align:center}
 .shot .phone{position:relative;width:100%;animation:none;translate:none}
@@ -248,13 +264,20 @@ footer a{color:var(--muted)}
         <div class="kicker">Por dentro do app</div>
         <h2 class="display">Veja como <span class="lime">funciona</span></h2>
       </div>
-      <div class="screens">
+      <div class="gallery">
+      <button class="gnav prev" id="gPrev" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="gnav next" id="gNext" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      <div class="screens" id="screens">
         <div class="shot"><div class="phone"><img loading="lazy" src="img/painel.jpg" alt="Painel com calorias do dia"></div><p>Painel<small>Calorias e macros de hoje</small></p></div>
         <div class="shot"><div class="phone"><img loading="lazy" src="img/alimentacao.jpg" alt="Diário alimentar"></div><p>Diário alimentar<small>Cada refeição do dia</small></p></div>
         <div class="shot"><div class="phone"><img loading="lazy" src="img/treinos.jpg" alt="Gráfico de evolução de carga"></div><p>Treinos<small>Evolução de carga</small></p></div>
         <div class="shot"><div class="phone"><img loading="lazy" src="img/evolucao.jpg" alt="Relatório do mês"></div><p>Relatório do mês<small>Seu mês em números</small></p></div>
         <div class="shot"><div class="phone"><img loading="lazy" src="img/hidratacao.jpg" alt="Hidratação"></div><p>Hidratação<small>Um toque por copo</small></p></div>
+        <div class="shot"><div class="phone"><img loading="lazy" src="img/sono.jpg" alt="Sono dos últimos 7 dias"></div><p>Sono<small>Suas noites da semana</small></p></div>
+        <div class="shot"><div class="phone"><img loading="lazy" src="img/peso.jpg" alt="Gráfico de peso"></div><p>Evolução do corpo<small>Peso e medidas no gráfico</small></p></div>
       </div>
+      </div>
+      <div class="gfoot"><span class="ghint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Arraste para o lado</span><div class="dots" id="gDots"></div></div>
     </div>
   </section>
 
@@ -369,6 +392,27 @@ footer a{color:var(--muted)}
     const mb = asset ? (asset.size / 1048576).toFixed(1).replace(".", ",") + " MB" : "";
     $("apkInfo").textContent = ["Versão " + v, mb].filter(Boolean).join(" · ");
   }).catch(() => {});
+
+  // Galeria de telas: setas, bolinhas e arrastar com o mouse.
+  const sc = $("screens"), shots = [...sc.querySelectorAll(".shot")], dots = $("gDots");
+  shots.forEach((s, i) => { const b = document.createElement("button"); b.setAttribute("aria-label", "Ver foto " + (i + 1)); b.onclick = () => goShot(i); dots.append(b); });
+  const step = () => shots[1].offsetLeft - shots[0].offsetLeft;
+  const curIdx = () => Math.round(sc.scrollLeft / step());
+  function goShot(i) { i = Math.max(0, Math.min(shots.length - 1, i)); sc.scrollTo({ left: shots[i].offsetLeft - shots[0].offsetLeft, behavior: "smooth" }); }
+  function upd() {
+    const max = sc.scrollWidth - sc.clientWidth, i = sc.scrollLeft >= max - 4 ? shots.length - 1 : curIdx();
+    [...dots.children].forEach((d, k) => d.setAttribute("aria-current", k === i));
+    $("gPrev").disabled = sc.scrollLeft < 4; $("gNext").disabled = sc.scrollLeft >= max - 4;
+  }
+  $("gPrev").onclick = () => goShot(curIdx() - 1);
+  $("gNext").onclick = () => goShot(curIdx() + 1);
+  sc.addEventListener("scroll", () => requestAnimationFrame(upd), { passive: true }); addEventListener("resize", upd); upd();
+  let dx = null, sl = 0, moved = false;
+  sc.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; dx = e.clientX; sl = sc.scrollLeft; moved = false; });
+  addEventListener("pointermove", e => { if (dx === null) return; const d = e.clientX - dx; if (Math.abs(d) > 4) { moved = true; sc.classList.add("drag"); } sc.scrollLeft = sl - d; });
+  addEventListener("pointerup", () => { if (dx === null) return; dx = null; if (moved) { sc.classList.remove("drag"); goShot(curIdx()); } });
+  sc.addEventListener("keydown", e => { if (e.key === "ArrowRight") goShot(curIdx() + 1); if (e.key === "ArrowLeft") goShot(curIdx() - 1); });
+  sc.tabIndex = 0;
 
   $("year").textContent = new Date().getFullYear();
 
