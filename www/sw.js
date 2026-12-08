@@ -1,6 +1,6 @@
 // FITCORE: funcionamento sem internet.
 // Ao publicar uma versão nova, aumente o número abaixo para os aparelhos baixarem a atualização.
-const CACHE = "fitcore-v9";
+const CACHE = "fitcore-v10";
 const SHELL = ["./", "./index.html", "./supabase.js", "./manifest.webmanifest", "./privacidade.html",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
@@ -39,4 +39,24 @@ self.addEventListener("fetch", e => {
     }
     return r;
   })));
+});
+
+// Lembretes (notificações push enviadas pelo servidor do FITCORE).
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
+  const scope = self.registration.scope;
+  e.waitUntil(self.registration.showNotification(d.title || "FITCORE", {
+    body: d.body || "", tag: d.tag || "fitcore", renotify: true,
+    icon: scope + "icons/icon-192.png", badge: scope + "icons/icon-192.png",
+    data: { url: scope + (d.page ? "#" + d.page : "") }
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || self.registration.scope;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    const c = list.find(w => w.url.startsWith(self.registration.scope) && !w.url.includes("/baixar"));
+    if (c) { c.navigate ? c.navigate(url).catch(() => {}) : null; return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
 });

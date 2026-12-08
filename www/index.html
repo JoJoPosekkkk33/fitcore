@@ -1900,7 +1900,7 @@ const TOUR = [
   { page: "sono", sel: "#sleepForm", up: ".card", t: "Sono", d: "Registre as horas dormidas e a qualidade. Ao lado ficam os últimos 7 dias com a média; no histórico, cada noite pode ser editada." },
   { page: "metas", sel: "#goalForm", up: ".card", t: "Metas pessoais", d: "Crie metas de carga num exercício, dias de treino por semana, sequência, peso ou cintura. O progresso é calculado sozinho com o que você registra no site." },
   { page: "metas", sel: "#badgeGrid", t: "Conquistas", d: "Selos que você desbloqueia usando o FITCORE: treinos, recordes, sequências, água, sono e metas. Os bloqueados mostram quanto falta." },
-  { page: "ajustes", sel: "#remCard", t: "Lembretes", d: "No app Android, ligue os lembretes de água, refeições, treino e sono e escolha os horários. Eles chegam como notificação mesmo com o app fechado." },
+  { page: "ajustes", sel: "#remCard", t: "Lembretes", d: "No app Android ou no iPhone (com o FITCORE na Tela de Início), ligue os lembretes de água, refeições, treino e sono e escolha os horários. Eles chegam como notificação mesmo com o app fechado." },
   { page: "ajustes", sel: "#syncText", up: ".card", t: "Sincronização", d: "Seus dados ficam salvos na nuvem e aparecem em qualquer aparelho: pela sua conta Claude quando o FITCORE é aberto no Claude, ou pela conta FITCORE no app. Aqui você vê a última sincronização." },
   { page: "ajustes", sel: "#importFile", up: ".card", t: "Backup", d: "Guarde uma cópia dos seus dados de vez em quando: dá para copiar, baixar e restaurar. Também dá para exportar planilhas (CSV) de alimentação, treinos, cardio, medidas e sono." },
   AI_ENABLED && { page: "ajustes", sel: "#aiFab", t: "Assistente FIT", d: "Converse com a IA: ela analisa seu dia, sugere refeições e treinos, explica o site e pode registrar água, alimentos e exercícios quando você pedir." }
@@ -2692,7 +2692,8 @@ function startSupa() {
   backend = supaBackend();
   sb.auth.getSession().then(({ data }) => { supaUser = data && data.session ? data.session.user : null; renderAccount(); if (supaUser) syncNow(true); else setSync("login"); }).catch(() => setSync("error"));
   sb.auth.onAuthStateChange((ev, session) => {
-    const was = supaUser; supaUser = session ? session.user : null; renderAccount();
+    const was = supaUser; supaUser = session ? session.user : null; renderAccount(); try { renderReminders(); } catch {}
+    if (supaUser && !was && pushCapable() && Notification.permission === "granted") setTimeout(() => applyReminders(true), 2500);
     if (supaUser && !was) { syncNow(false).then(() => setTimeout(tutAfterLogin, 50)); }
     if (!supaUser && was) setSync("login");
     if (ev === "PASSWORD_RECOVERY") setTimeout(async () => { const v = await editDialog("Criar nova senha", [{ id: "pw", label: "Nova senha (mínimo 6 caracteres)", type: "password", value: "" }]); if (v && String(v.pw).length >= 6) { const { error } = await sb.auth.updateUser({ password: v.pw }); notify(error ? authMsg(error) : "Senha atualizada!"); } }, 300);
@@ -2848,10 +2849,22 @@ const lnPlugin = () => (capNative && window.Capacitor.Plugins && window.Capacito
 const DAY_NAMES = [["Dom", 1], ["Seg", 2], ["Ter", 3], ["Qua", 4], ["Qui", 5], ["Sex", 6], ["Sáb", 7]];
 const REM_FIELDS = [["rmWater", "water"], ["rmWaterEvery", "waterEvery"], ["rmWaterFrom", "waterFrom"], ["rmWaterTo", "waterTo"], ["rmBreakfast", "breakfast"], ["rmBreakfastT", "breakfastT"], ["rmLunch", "lunch"], ["rmLunchT", "lunchT"], ["rmSnack", "snack"], ["rmSnackT", "snackT"], ["rmDinner", "dinner"], ["rmDinnerT", "dinnerT"], ["rmWorkout", "workout"], ["rmWorkoutT", "workoutT"], ["rmBed", "bed"], ["rmBedT", "bedT"], ["rmMorning", "morning"], ["rmMorningT", "morningT"]];
 function renderRemDays() { $("rmDays").replaceChildren(...DAY_NAMES.map(([n, d]) => { const b = el("button", "chip" + (remCfg.days.includes(d) ? " on" : ""), n); b.type = "button"; b.dataset.rmday = d; b.setAttribute("aria-pressed", remCfg.days.includes(d)); return b; })); }
+// Lembretes fora do app Android: notificações push (iPhone com o app na Tela de Início, Android e computador pelo navegador).
+const VAPID_PUB = "BDz1sneHp9r4NkP44sp6LWAqyi1fJdK_cjZZRFq2G___nJ0XjseL63uPWdwIPi8AyGSmZ2s45gUpWTdgoJf8ZZg";
+const isIOSDev = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isStandalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+const pushCapable = () => !capNative && location.protocol === "https:" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && typeof SUPA_URL !== "undefined";
+const webPushOk = () => pushCapable() && !!sb && !!supaUser;
 function renderReminders() {
-  const ok = !!lnPlugin();
+  const ok = !!lnPlugin() || webPushOk();
   $("remBody").classList.toggle("hidden", !ok);
-  text("remIntro", ok ? "Notificações no celular para beber água, comer, treinar e dormir, mesmo com o app fechado." : "Os lembretes funcionam no app Android do FITCORE. Baixe em github.com/JoJoPosekkkk33/fitcore/releases/latest");
+  let intro = "Notificações no celular para beber água, comer, treinar e dormir, mesmo com o app fechado.";
+  if (!ok) {
+    if (isIOSDev() && !isStandalone() && !capNative) intro = "No iPhone, os lembretes funcionam com o FITCORE na Tela de Início: no Safari, toque em Compartilhar → Adicionar à Tela de Início, abra o app pelo ícone e volte aqui.";
+    else if (pushCapable() && !supaUser) intro = "Entre na sua conta (acima) para ligar os lembretes. Eles chegam como notificação, mesmo com o app fechado.";
+    else intro = "Os lembretes funcionam no app Android e no iPhone. Baixe em jojoposekkkk33.github.io/fitcore/baixar";
+  } else if (!lnPlugin() && "Notification" in window && Notification.permission === "denied") intro = "As notificações estão bloqueadas para o FITCORE. Libere nos ajustes do aparelho (no iPhone: Ajustes → Notificações → FITCORE) e salve de novo.";
+  text("remIntro", intro);
   if (!ok) return;
   REM_FIELDS.forEach(([id, k]) => { const e = $(id); if (e.type === "checkbox") e.checked = !!remCfg[k]; else e.value = remCfg[k]; });
   renderRemDays();
@@ -2879,7 +2892,36 @@ async function lnEnsurePermission() {
   let p = await L.checkPermissions(); if (p.display !== "granted") p = await L.requestPermissions();
   return p.display === "granted";
 }
+async function webPushSync(silent, list) {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!list.length) {
+      if (sub) { try { await sb.from("fitcore_push").delete().eq("endpoint", sub.endpoint); } catch {} try { await sub.unsubscribe(); } catch {} }
+      text("remStatus", "Nenhum lembrete ligado."); if (!silent) notify("Lembretes desligados."); return true;
+    }
+    if (Notification.permission !== "granted") {
+      if (silent) return false;
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") { text("remStatus", "As notificações estão bloqueadas. Libere nos ajustes do aparelho e salve de novo."); notify("Permita as notificações para receber os lembretes."); return false; }
+    }
+    if (!sub) {
+      const raw = atob(VAPID_PUB.replace(/-/g, "+").replace(/_/g, "/")), key = Uint8Array.from(raw, c => c.charCodeAt(0));
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    }
+    const j = sub.toJSON();
+    const { error } = await sb.from("fitcore_push").upsert({ endpoint: j.endpoint, user_id: supaUser.id, p256dh: j.keys.p256dh, auth: j.keys.auth, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Sao_Paulo", cfg: remCfg, updated_at: new Date().toISOString() });
+    if (error) throw error;
+    text("remStatus", list.length + (list.length === 1 ? " lembrete ativo neste aparelho." : " lembretes ativos neste aparelho."));
+    if (!silent) notify("Lembretes salvos! " + list.length + " ativos.");
+    return true;
+  } catch (e) {
+    if (!silent) { text("remStatus", "Não foi possível ligar os lembretes. Verifique a internet e tente de novo."); notify("Não foi possível ligar os lembretes."); }
+    return false;
+  }
+}
 async function applyReminders(silent) {
+  if (!lnPlugin() && webPushOk()) return webPushSync(silent, buildNotifs());
   const L = lnPlugin(); if (!L) return;
   try {
     const list = buildNotifs();
@@ -2893,6 +2935,18 @@ async function applyReminders(silent) {
 Object.assign(actions, {
   remSave: () => { readRemForm(); save("reminders", remCfg); applyReminders(false); renderSteps(); },
   remTest: async () => {
+    if (!lnPlugin() && webPushOk()) {
+      readRemForm(); const list = buildNotifs();
+      if (!list.length) return notify("Ligue pelo menos um lembrete e toque em Salvar antes do teste.");
+      save("reminders", remCfg);
+      if (!await webPushSync(false, list)) return;
+      try {
+        const { data } = await sb.auth.getSession(), tk = data && data.session && data.session.access_token;
+        const r = await fetch(SUPA_URL + "/functions/v1/fitcore-push", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk, apikey: SUPA_KEY }, body: "{}" });
+        const j = await r.json(); notify(r.ok && j.enviados ? "Notificação de teste enviada! Ela chega em alguns segundos." : "Não foi possível enviar o teste agora.");
+      } catch { notify("Não foi possível enviar o teste agora."); }
+      return;
+    }
     const L = lnPlugin(); if (!L) return;
     if (!await lnEnsurePermission()) return notify("Permita as notificações para receber os lembretes.");
     await L.schedule({ notifications: [{ id: 999, title: "FITCORE", body: "Tudo certo! É assim que seus lembretes vão aparecer. 💪", schedule: { at: new Date(Date.now() + 4000), allowWhileIdle: true }, smallIcon: "ic_stat_fitcore", iconColor: "#B9F83E", extra: { page: "painel" } }] });
@@ -2914,7 +2968,7 @@ function stepList() {
     { t: "Anote seu peso", d: "É o ponto de partida do seu gráfico de evolução.", ok: progress.some(p => +p.weight > 0), go: "evolucao" }
   ];
   if (typeof backend !== "undefined" && backend && backend.name === "nuvem") L.push({ t: "Crie sua conta", d: "Seus dados ficam salvos na nuvem, em qualquer celular.", ok: !!supaUser, go: "ajustes" });
-  if (lnPlugin()) L.push({ t: "Ligue os lembretes", d: "Água, refeições e treino na hora certa.", ok: Object.keys(REM_DEF).some(k => typeof REM_DEF[k] === "boolean" && remCfg[k]), go: "ajustes" });
+  if (lnPlugin() || webPushOk()) L.push({ t: "Ligue os lembretes", d: "Água, refeições e treino na hora certa.", ok: Object.keys(REM_DEF).some(k => typeof REM_DEF[k] === "boolean" && remCfg[k]), go: "ajustes" });
   return L;
 }
 function renderSteps() {
