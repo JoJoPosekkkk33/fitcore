@@ -1,16 +1,16 @@
 {
   "appId": "com.fitcore.app",
-  "appName": "FITCORE",
+  "appName": "Kaizly",
   "webDir": "www",
-  "backgroundColor": "#090d12",
+  "backgroundColor": "#0f0b1a",
   "android": {
-    "backgroundColor": "#090d12",
+    "backgroundColor": "#0f0b1a",
     "adjustMarginsForEdgeToEdge": "force"
   },
   "plugins": {
     "LocalNotifications": {
-      "smallIcon": "ic_stat_fitcore",
-      "iconColor": "#B9F83E"
+      "smallIcon": "ic_stat_kaizly",
+      "iconColor": "#8B5CF6"
     }
   }
 }

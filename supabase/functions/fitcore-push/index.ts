@@ -1,4 +1,4 @@
-// FITCORE: envia os lembretes por notificação (web push) para iPhone e navegadores.
+// Kaizly: envia os lembretes por notificação (web push) para iPhone e navegadores.
 // Chamada a cada 5 minutos pelo pg_cron (cabeçalho x-cron-key) ou pelo app, para o teste (token do usuário).
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -12,7 +12,7 @@ function init() {
   if (!ready) ready = (async () => {
     const { data, error } = await sb.rpc("fitcore_push_secrets");
     if (error || !data) throw new Error("segredos indisponíveis");
-    webpush.setVapidDetails("https://fitcoreoficial.com.br/", data.fitcore_vapid_public, data.fitcore_vapid_private);
+    webpush.setVapidDetails("https://kaizly.com.br/", data.fitcore_vapid_public, data.fitcore_vapid_private);
     return { cron: data.fitcore_cron_key };
   })();
   return ready;
@@ -39,7 +39,7 @@ function dueMessages(cfg: Record<string, any>, min: number, wd: number): Msg[] {
   const out: Msg[] = [];
   if (cfg.water) {
     const every = Math.max(30, +cfg.waterEvery || 120), end = toMin(cfg.waterTo);
-    const msgs = ["Hora de um copo de água 💧", "Bora hidratar? Um copo agora ajuda a bater a meta.", "Pausa rápida: beba água e registre no FITCORE.", "Seu corpo agradece: um copo de água agora."];
+    const msgs = ["Hora de um copo de água 💧", "Bora hidratar? Um copo agora ajuda a bater a meta.", "Pausa rápida: beba água e registre no Kaizly.", "Seu corpo agradece: um copo de água agora."];
     for (let t = toMin(cfg.waterFrom), i = 0; t <= end && i < 20; t += every, i++) if (inWin(t)) out.push({ title: "Beber água", body: msgs[i % msgs.length], page: "hidratacao", tag: "agua" });
   }
   ([["breakfast", "Café da manhã", "Comece o dia bem: registre seu café da manhã."], ["lunch", "Almoço", "Hora do almoço! Não esqueça de registrar a refeição."], ["snack", "Lanche da tarde", "Um lanche com proteína ajuda a bater a meta do dia."], ["dinner", "Jantar", "Hora do jantar. Confira quanto falta das suas metas."]] as const)
@@ -47,7 +47,7 @@ function dueMessages(cfg: Record<string, any>, min: number, wd: number): Msg[] {
   if (cfg.workout && Array.isArray(cfg.days) && cfg.days.map(Number).includes(wd) && inWin(toMin(cfg.workoutT)))
     out.push({ title: "Hora do treino 🏋️", body: pick(["Bora treinar! Abra sua ficha e registre as séries.", "O treino de hoje te espera. Consistência é tudo.", "Hora de evoluir: vamos para o treino?"]), page: "treinos", tag: "treino" });
   if (cfg.bed && inWin(toMin(cfg.bedT))) out.push({ title: "Hora de desacelerar 😴", body: "Dormir bem faz parte do treino. Que tal ir se preparando para dormir?", page: "sono", tag: "sono" });
-  if (cfg.morning && inWin(toMin(cfg.morningT))) out.push({ title: "Bom dia! ☀️", body: "Como foi sua noite? Faça o check-in de sono no FITCORE.", page: "painel", tag: "bomdia" });
+  if (cfg.morning && inWin(toMin(cfg.morningT))) out.push({ title: "Bom dia! ☀️", body: "Como foi sua noite? Faça o check-in de sono no Kaizly.", page: "painel", tag: "bomdia" });
   return out;
 }
 
@@ -72,7 +72,7 @@ Deno.serve(async req => {
     if (!u || !u.user) return json({ error: "não autorizado" }, 401);
     const { data: subs } = await sb.from("fitcore_push").select("*").eq("user_id", u.user.id);
     let ok = 0;
-    for (const s of (subs || []) as Sub[]) if (await send(s, { title: "FITCORE", body: "Tudo certo! É assim que seus lembretes vão aparecer. 💪", page: "painel", tag: "teste" })) ok++;
+    for (const s of (subs || []) as Sub[]) if (await send(s, { title: "Kaizly", body: "Tudo certo! É assim que seus lembretes vão aparecer. 💪", page: "painel", tag: "teste" })) ok++;
     return json({ enviados: ok, aparelhos: (subs || []).length });
   }
 

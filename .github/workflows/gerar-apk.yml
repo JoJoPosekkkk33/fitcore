@@ -75,26 +75,29 @@ jobs:
           "$BT/zipalign" -f -p 4 "$IN" aligned.apk
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > release.jks
-            "$BT/apksigner" sign --ks release.jks --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --ks-key-alias fitcore --out FITCORE.apk aligned.apk
+            "$BT/apksigner" sign --ks release.jks --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --ks-key-alias fitcore --out Kaizly.apk aligned.apk
           else
             echo "Sem chave salva: usando uma chave temporária (o APK instala, mas atualizações exigirão reinstalar)."
             keytool -genkeypair -keystore temp.jks -storepass temporaria -keypass temporaria -alias fitcore -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=FITCORE"
-            "$BT/apksigner" sign --ks temp.jks --ks-pass pass:temporaria --key-pass pass:temporaria --ks-key-alias fitcore --out FITCORE.apk aligned.apk
+            "$BT/apksigner" sign --ks temp.jks --ks-pass pass:temporaria --key-pass pass:temporaria --ks-key-alias fitcore --out Kaizly.apk aligned.apk
           fi
-          "$BT/apksigner" verify --print-certs FITCORE.apk | head -3
+          "$BT/apksigner" verify --print-certs Kaizly.apk | head -3
+          cp Kaizly.apk FITCORE.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: FITCORE-apk
-          path: FITCORE.apk
+          name: Kaizly-apk
+          path: Kaizly.apk
 
       - name: Publicar na página de downloads
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-v1.0.${{ github.run_number }}
-          name: FITCORE para Android (versão 1.0.${{ github.run_number }})
+          name: Kaizly para Android (versão 1.0.${{ github.run_number }})
           make_latest: true
           body: |
-            Baixe o arquivo FITCORE.apk abaixo e toque nele no celular para instalar.
+            Baixe o arquivo Kaizly.apk abaixo e toque nele no celular para instalar.
             Se o Android pedir, permita instalar apps desta fonte.
-          files: FITCORE.apk
+          files: |
+            Kaizly.apk
+            FITCORE.apk

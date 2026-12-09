@@ -1,10 +1,10 @@
-# FITCORE
+# Kaizly
 
 Nutrição, treinos, água, sono e evolução corporal num só lugar.
 
 ## Baixar
 
-- **Android:** baixe o arquivo `FITCORE.apk` na página de [Releases](../../releases/latest) e toque nele no celular para instalar. Se o Android pedir, permita instalar apps desta fonte.
+- **Android:** baixe o arquivo `Kaizly.apk` na página de [Releases](../../releases/latest) e toque nele no celular para instalar. Se o Android pedir, permita instalar apps desta fonte.
 - **iPhone:** abra o endereço do site no **Safari**, toque em **Compartilhar** e depois em **Adicionar à Tela de Início**.
 
 ## Como funciona este repositório

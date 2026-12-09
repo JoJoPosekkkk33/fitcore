@@ -1,6 +1,6 @@
-// FITCORE: funcionamento sem internet.
+// Kaizly: funcionamento sem internet.
 // Ao publicar uma versão nova, aumente o número abaixo para os aparelhos baixarem a atualização.
-const CACHE = "fitcore-v15";
+const CACHE = "kaizly-v16";
 const SHELL = ["./", "./index.html", "./supabase.js", "./manifest.webmanifest", "./privacidade.html",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
@@ -41,11 +41,11 @@ self.addEventListener("fetch", e => {
   })));
 });
 
-// Lembretes (notificações push enviadas pelo servidor do FITCORE).
+// Lembretes (notificações push enviadas pelo servidor do Kaizly).
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
   const scope = self.registration.scope;
-  e.waitUntil(self.registration.showNotification(d.title || "FITCORE", {
+  e.waitUntil(self.registration.showNotification(d.title || "Kaizly", {
     body: d.body || "", tag: d.tag || "fitcore", renotify: true,
     icon: scope + "icons/icon-192.png", badge: scope + "icons/icon-192.png",
     data: { url: scope + (d.page ? "#" + d.page : "") }

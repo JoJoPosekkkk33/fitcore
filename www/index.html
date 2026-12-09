@@ -3,26 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#090d12">
+<meta name="theme-color" content="#0f0b1a">
 <meta name="description" content="Nutrição, treinos, água, sono e evolução corporal num só lugar.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="FITCORE">
-<title>FITCORE</title>
+<meta name="apple-mobile-web-app-title" content="Kaizly">
+<title>Kaizly</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800;1,900&family=Poppins:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: treinador direto, sem enrolação.
    IDEA: o painel de um relógio de treino — anéis, barras e números grandes.
    PICTURE: anel de calorias do dia, com macros ao lado.
    COLOUR and TYPE: grafite profundo, verde-limão como sinal; Barlow Condensed itálico + Inter.
    LAYOUT: menu lateral fixo, conteúdo em cartões; uma coluna abaixo de 800px. */
-:root{--bg:#090d12;--panel:#121821;--surface:#1a222e;--border:#263040;--text:#f5f7fa;--muted:#97a3b5;--lime:#b9f83e;--green:#b9f83e;--blue:#38bdf8;--orange:#fbbf24;--red:#fb7185;--purple:#a78bfa;color-scheme:dark}
-html.light{--bg:#eef2f6;--panel:#fff;--surface:#e8edf3;--border:#d3dae4;--text:#17202c;--muted:#5a6779;--green:#4d7a05;--blue:#0277b3;--orange:#b45d03;--red:#d41444;--purple:#6d3ae0;color-scheme:light}
+:root{--bg:#0f0b1a;--panel:#17122a;--surface:#211a38;--border:#30264f;--text:#f6f3ff;--muted:#a59dc4;--lime:#8b5cf6;--green:#a78bfa;--pink:#ec4899;--grad:linear-gradient(135deg,#8b5cf6,#ec4899);--blue:#38bdf8;--orange:#fbbf24;--red:#fb7185;--purple:#f472b6;color-scheme:dark}
+html.light{--bg:#f5f2fc;--panel:#fff;--surface:#efe9fa;--border:#ddd3f0;--text:#1c1530;--muted:#665c80;--lime:#7c3aed;--green:#6d28d9;--blue:#0277b3;--orange:#b45d03;--red:#d41444;--purple:#db2777;color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 body{background:var(--bg);color:var(--text);font:16px/1.55 Inter,'Segoe UI',Arial,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -59,8 +59,8 @@ button{cursor:pointer}
 
 <style>
 .sidebar{position:fixed;inset:0 auto 0 0;width:240px;background:var(--panel);border-right:1px solid var(--border);padding:24px 16px;z-index:40;overflow-y:auto;display:flex;flex-direction:column}
-.logo{font:italic 900 34px/1 'Barlow Condensed',sans-serif;letter-spacing:-.5px}
-.logo span{color:var(--green)}
+.logo{font:800 32px/1 Poppins,'Inter',sans-serif;letter-spacing:-1px}
+.logo span{background:linear-gradient(90deg,#a78bfa,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand{color:var(--muted);font-size:13px;margin-top:4px}
 .menu-label{color:var(--muted);font-size:13px;font-weight:600;margin:26px 10px 8px}
 .nav-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;text-align:left;border:none;border-radius:10px;padding:10px 12px;color:var(--muted);background:transparent;margin:2px 0;transition:background .2s,color .2s;font-size:15px;font-weight:500}
@@ -72,7 +72,7 @@ main{margin-left:240px;padding:28px clamp(16px,3vw,40px);max-width:1440px}
 .topbar{display:flex;align-items:center;gap:14px;margin-bottom:24px}
 .topbar .who{flex:1}
 .topbar h1{font:italic 800 clamp(28px,4vw,40px)/1.05 'Barlow Condensed',sans-serif}
-.avatar{width:46px;height:46px;border-radius:50%;background:var(--lime);color:#131a09;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--grad,var(--lime));color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
 .topbar .mobile-menu{display:none}
 @media(max-width:800px){
  .sidebar{transform:translateX(-100%);transition:transform .25s}
@@ -84,7 +84,7 @@ main{margin-left:240px;padding:28px clamp(16px,3vw,40px);max-width:1440px}
 </style>
 
 <aside class="sidebar" id="sidebar" aria-label="Menu principal">
-  <div class="logo">FIT<span>CORE</span></div>
+  <div class="logo">kaiz<span>ly</span></div>
   <div class="brand">Performance e saúde</div>
   <div class="menu-label">Plataforma</div>
   <nav>
@@ -102,7 +102,7 @@ main{margin-left:240px;padding:28px clamp(16px,3vw,40px);max-width:1440px}
   <button class="nav-btn" data-go="ajustes"><svg class="ic"><use href="#i-gear"/></svg>Configurações</button>
   <button class="nav-btn" data-act="tutorial"><svg class="ic"><use href="#i-help"/></svg>Tutorial</button>
   <button class="nav-btn hidden" id="navAdmin" data-go="admin"><svg class="ic"><use href="#i-shield"/></svg>Administrador</button>
-  <div class="side-foot muted" id="sideSync">FITCORE 2.1 · dados salvos neste navegador.</div>
+  <div class="side-foot muted" id="sideSync">Kaizly · dados salvos neste navegador.</div>
 </aside>
 <div class="scrim" data-act="closeMenu"></div>
 
@@ -135,7 +135,7 @@ main{margin-left:240px;padding:28px clamp(16px,3vw,40px);max-width:1440px}
 .bar{background:var(--surface);height:10px;border-radius:20px;overflow:hidden;margin:10px 0}
 .bar>div{background:var(--lime);height:100%;width:0;border-radius:20px;transition:width .4s}
 .bar.blue>div{background:var(--blue)}.bar.orange>div{background:var(--orange)}.bar.purple>div{background:var(--purple)}.bar.red>div{background:var(--red)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--lime);border:none;color:#131a09;padding:10px 18px;border-radius:10px;font-weight:700;font-size:15px;transition:filter .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--grad,var(--lime));border:none;color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;font-size:15px;transition:filter .2s}
 .btn:hover{filter:brightness(1.07)}
 .btn.secondary{background:var(--surface);color:var(--text);border:1px solid var(--border)}
 .btn.danger{background:transparent;color:var(--red);border:1px solid var(--red)}
@@ -149,7 +149,7 @@ main{margin-left:240px;padding:28px clamp(16px,3vw,40px);max-width:1440px}
 @media(max-width:800px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)}.card{padding:18px}}
 /* painel */
 .today-panel{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
-.ring-card{display:flex;align-items:center;gap:24px;background:radial-gradient(ellipse at 85% 20%,#b9f83e22,transparent 60%),var(--panel)}
+.ring-card{display:flex;align-items:center;gap:24px;background:radial-gradient(ellipse at 85% 20%,#8b5cf622,transparent 60%),var(--panel)}
 .ring{position:relative;width:clamp(140px,38%,200px);aspect-ratio:1;flex:none}
 .ring-info{flex:1;min-width:0}
 .ring-info .value{white-space:normal;overflow-wrap:anywhere}
@@ -199,7 +199,7 @@ main{margin-left:240px;padding:28px clamp(16px,3vw,40px);max-width:1440px}
   .step{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
   .step:last-child{border:0}
   .step .ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;flex:none;font-weight:800;font-size:14px;color:var(--muted)}
-  .step.done .ck{background:var(--lime);border-color:var(--lime);color:#131a09}
+  .step.done .ck{background:var(--lime);border-color:var(--lime);color:#fff}
   .step .tx{flex:1;min-width:0}
   .step .tx b{display:block;font-size:15px}
   .step.done .tx b{color:var(--muted);text-decoration:line-through}
@@ -398,9 +398,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 .srow{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px 92px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}
 .srow.shead{color:var(--muted);font-size:13px;border:0;padding-bottom:0}
 .scheck{display:flex;align-items:center;gap:10px;margin:0;color:var(--text);font-size:15px;font-weight:600}
-.scheck input{width:20px;height:20px;min-height:0;accent-color:#b9f83e;flex:none}
+.scheck input{width:20px;height:20px;min-height:0;accent-color:#8b5cf6;flex:none}
 .srow input[type=number]{padding:8px;min-height:42px}
-.chip.on{background:var(--lime);color:#131a09;border-color:var(--lime)}
+.chip.on{background:var(--lime);color:#fff;border-color:var(--lime)}
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
 .lib-item{background:var(--surface);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
 .lib-tip{font-size:14px}
@@ -413,7 +413,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 #gymName{font:italic 900 clamp(36px,8vw,64px)/1 'Barlow Condensed',sans-serif;text-wrap:balance}
 .gym-sets{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
 .gdot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--border);font-weight:800;color:var(--muted)}
-.gdot.on{background:var(--lime);border-color:var(--lime);color:#131a09}
+.gdot.on{background:var(--lime);border-color:var(--lime);color:#fff}
 .gym-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:100%;margin:8px 0 16px}
 .stepper{display:flex;align-items:center;gap:6px}
 .stepper button{width:56px;height:60px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-size:28px;flex:none}
@@ -426,7 +426,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 @media(max-width:520px){.gym-inputs{gap:10px}.stepper button{width:46px}.gym-nav label{font-size:13px}.gym-nav select{display:block;margin:2px auto 0}}
 #heat{display:grid;grid-template-rows:repeat(7,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:12px}
 #heat i{aspect-ratio:1;border-radius:3px;background:var(--surface)}
-#heat i.l1{background:#b9f83e55}#heat i.l2{background:#b9f83eaa}#heat i.l3{background:#b9f83e}
+#heat i.l1{background:#8b5cf655}#heat i.l2{background:#8b5cf6aa}#heat i.l3{background:#8b5cf6}
 @media(max-width:520px){.srow{grid-template-columns:minmax(0,1fr) 56px 56px 70px;gap:6px}}
 .pr{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
 .pr div{background:var(--surface);border-radius:12px;padding:12px 14px}
@@ -443,10 +443,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 .scroll{overflow-x:auto}
 .shop-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);margin:0;color:var(--text);font-size:15px;font-weight:500;cursor:pointer}
 .shop-row:last-child{border:0}
-.shop-row input{width:22px;height:22px;min-height:0;accent-color:#b9f83e;flex:none}
+.shop-row input{width:22px;height:22px;min-height:0;accent-color:#8b5cf6;flex:none}
 .shop-row.on .n{text-decoration:line-through;opacity:.55}
 .shop-row .q{margin-left:auto;white-space:nowrap;color:var(--muted)}
-#reportCanvas{width:100%;height:auto;border-radius:14px;display:block;background:#090d12}
+#reportCanvas{width:100%;height:auto;border-radius:14px;display:block;background:#0f0b1a}
 </style>
 <section class="page" id="cardapio">
   <div class="heading"><h2>Cardápio da semana</h2><p class="muted">Planeje as refeições de cada dia e a lista de compras sai pronta.</p></div>
@@ -755,7 +755,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 .badge .bi{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--muted)}
 .badge .bi .ic{width:24px;height:24px}
 .badge.on{border-color:color-mix(in srgb,var(--lime) 55%,var(--border))}
-.badge.on .bi{background:var(--lime);color:#131a09}
+.badge.on .bi{background:var(--lime);color:#fff}
 .badge b{font-size:15px}
 .badge.off b,.badge.off .muted{opacity:.75}
 .badge .bar{height:6px;margin:4px 0 0}
@@ -789,15 +789,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
   <div id="chWrap">
     <style>
     .ch-rules{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
-    .ch-rules span{background:var(--panel2,#161b24);border:1px solid var(--border);border-radius:99px;padding:6px 12px;font-size:13px;color:var(--muted)}
+    .ch-rules span{background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:6px 12px;font-size:13px;color:var(--muted)}
     .ch-rules b{color:var(--text)}
     .ch-group{margin-bottom:16px}
     .ch-code{font-family:ui-monospace,monospace;font-weight:800;letter-spacing:.12em;color:var(--green);font-size:16px}
     .ch-row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
     .ch-row:last-child{border:0}
-    .ch-pos{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--panel2,#161b24);font-size:14px}
-    .ch-row.p1 .ch-pos{background:#b9f83e;color:#0a0d12}.ch-row.p2 .ch-pos{background:#cbd5e1;color:#0a0d12}.ch-row.p3 .ch-pos{background:#d6a26a;color:#0a0d12}
-    .ch-row.me{background:linear-gradient(90deg,rgba(185,248,62,.08),transparent);border-radius:10px}
+    .ch-pos{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--surface);font-size:14px}
+    .ch-row.p1 .ch-pos{background:#8b5cf6;color:#fff}.ch-row.p2 .ch-pos{background:#cbd5e1;color:#0a0d12}.ch-row.p3 .ch-pos{background:#d6a26a;color:#0a0d12}
+    .ch-row.me{background:linear-gradient(90deg,rgba(139,92,246,.08),transparent);border-radius:10px}
     .ch-name{font-weight:700}.ch-sub{color:var(--muted);font-size:12.5px}
     .ch-pts{font-weight:800;font-size:18px;text-align:right}.ch-pts small{display:block;font-size:11px;color:var(--muted);font-weight:500}
     </style>
@@ -825,7 +825,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 </style>
 <section class="page" id="admin">
   <div class="heading"><h2>Painel do administrador</h2><p class="muted" id="admUpdated">Só você vê esta página. Os emails aparecem parcialmente escondidos.</p></div>
-  <div id="admLocked" class="card hidden"><p class="muted">Esta página é só para o administrador do FITCORE. Entre com a conta de administrador no app ou no site para ver.</p></div>
+  <div id="admLocked" class="card hidden"><p class="muted">Esta página é só para o administrador do Kaizly. Entre com a conta de administrador no app ou no site para ver.</p></div>
   <div id="admBody" class="hidden">
     <div class="actions" style="margin:0 0 14px"><button class="btn secondary small" data-act="admRefresh">Atualizar números</button></div>
     <div class="kpis">
@@ -860,7 +860,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
     </div>
     <div class="card">
       <h3>Aparência</h3>
-      <p class="muted">Escolha o tema do FITCORE.</p>
+      <p class="muted">Escolha o tema do Kaizly.</p>
       <div class="actions"><button class="btn secondary" data-theme-set="dark" id="themeDark"><svg class="ic"><use href="#i-moon"/></svg>Escuro</button><button class="btn secondary" data-theme-set="light" id="themeLight">Claro</button></div>
       <h3 style="margin-top:22px">Tutorial</h3>
       <div class="actions"><button class="btn" data-act="tourAll">Tour guiado completo</button><button class="btn secondary" data-act="tutorial">Rever boas-vindas</button></div>
@@ -873,7 +873,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
         .rem-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
         .rem-row:last-child{border:0}
         .rem-row label{margin:0;color:var(--text);font-size:15px;font-weight:600;display:flex;align-items:center;gap:10px}
-        .rem-row input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:#b9f83e}
+        .rem-row input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:#8b5cf6}
         .rem-row input[type=time],.rem-row select{width:auto;min-height:40px;padding:6px 10px}
         .rem-opts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:14px}
         </style>
@@ -916,7 +916,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 </section>
 
 <footer style="color:var(--muted);font-size:13px;text-align:center;padding:36px 8px 16px">
-  FITCORE 2.1 · Performance e saúde<br>
+  Kaizly · Performance e saúde<br>
   Ferramenta educativa para adultos. Os resultados nutricionais são estimativas e não substituem acompanhamento profissional. <a href="privacidade.html" style="color:var(--green)">Política de privacidade</a> <span class="web-only"> · <a href="baixar/" style="color:var(--green)">Baixar o app</a></span>. Não indicada para gestantes, lactantes ou pessoas com transtornos alimentares.
 </footer>
 </main>
@@ -932,10 +932,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--border);transition:width .2s}
 .dot.active{width:28px;border-radius:9px;background:var(--lime)}
 .skip{background:none;border:none;color:var(--muted);margin-top:14px;min-height:44px;padding:0 12px}
-#toast{position:fixed;bottom:88px;right:24px;z-index:200;display:flex;align-items:center;gap:14px;background:var(--lime);color:#131a09;padding:14px 20px;border-radius:12px;font-weight:700;max-width:90vw;box-shadow:0 10px 40px #0006}
+#toast{position:fixed;bottom:88px;right:24px;z-index:200;display:flex;align-items:center;gap:14px;background:var(--grad,var(--lime));color:#fff;padding:14px 20px;border-radius:12px;font-weight:700;max-width:90vw;box-shadow:0 10px 40px #0006}
 @media(max-width:600px){.dialog{padding:22px}#toast{left:16px;right:16px;bottom:84px}}
 @media(max-width:700px){.hide-sm{display:none}}
-.toast-btn{background:#131a09;color:#b9f83e;border:none;border-radius:8px;padding:6px 14px;font-weight:800;min-height:36px;flex:none}
+.toast-btn{background:#ffffff26;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-weight:800;min-height:36px;flex:none}
 .tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--border);margin:0 0 6px;position:sticky;top:0;background:var(--bg);z-index:5;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{border:none;background:none;padding:12px 14px;min-height:46px;color:var(--muted);font-weight:600;font-size:15px;border-bottom:3px solid transparent;white-space:nowrap;flex:none}
@@ -964,7 +964,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 .help-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
 .help-row:last-child{border:0}
 /* assistente */
-#aiFab{position:fixed;right:24px;bottom:24px;z-index:90;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border:none;border-radius:30px;background:var(--lime);color:#131a09;font-weight:800;font-size:15px;box-shadow:0 10px 40px #0007}
+#aiFab{position:fixed;right:24px;bottom:24px;z-index:90;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border:none;border-radius:30px;background:var(--lime);color:#fff;font-weight:800;font-size:15px;box-shadow:0 10px 40px #0007}
 #aiFab:hover{filter:brightness(1.06)}
 #aiPanel{position:fixed;right:24px;bottom:24px;z-index:95;width:min(420px,calc(100vw - 32px));height:min(640px,calc(100dvh - 48px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--border);border-radius:20px;box-shadow:0 25px 90px #000b;overflow:hidden}
 #aiPanel header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--border)}
@@ -973,7 +973,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 .icon-btn:hover{background:var(--surface);color:var(--text)}
 #aiLog{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:88%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
-.msg.user{align-self:flex-end;background:var(--lime);color:#131a09;border-bottom-right-radius:4px}
+.msg.user{align-self:flex-end;background:var(--lime);color:#fff;border-bottom-right-radius:4px}
 .msg.ai{align-self:flex-start;background:var(--surface);border-bottom-left-radius:4px}
 .msg.thinking{color:var(--muted);font-style:italic}
 .msg.err{border:1px solid var(--orange)}
@@ -987,7 +987,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 
 <div class="overlay hidden" id="onboarding">
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
-    <div class="logo">FIT<span>CORE</span></div>
+    <div class="logo">kaiz<span>ly</span></div>
     <div id="tutorialContent"></div>
     <div class="dots" id="tutorialDots"></div>
     <div class="actions" style="justify-content:center">
@@ -1031,7 +1031,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
     <h2 style="font-size:24px">Aponte para o código de barras</h2>
     <div style="position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;margin:10px 0">
       <video id="scanVideo" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video>
-      <div style="position:absolute;left:10%;right:10%;top:35%;bottom:35%;border:3px solid #b9f83e;border-radius:12px;box-shadow:0 0 0 999px #0007"></div>
+      <div style="position:absolute;left:10%;right:10%;top:35%;bottom:35%;border:3px solid #8b5cf6;border-radius:12px;box-shadow:0 0 0 999px #0007"></div>
     </div>
     <p class="muted" id="scanMsg">Segure o celular firme, com o código inteiro dentro do quadro.</p>
     <div class="actions" style="justify-content:center"><button class="btn secondary" data-act="scanManual">Digitar o código</button><button class="btn danger" data-act="scanClose">Fechar</button></div>
@@ -1089,10 +1089,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
   </div>
 </div>
 
-<button id="aiFab" class="hidden" data-act="aiOpen" aria-label="Abrir o Assistente FIT">✦ Assistente</button>
-<aside id="aiPanel" class="hidden" role="dialog" aria-label="Assistente FIT">
+<button id="aiFab" class="hidden" data-act="aiOpen" aria-label="Abrir o Assistente Kaizly">✦ Assistente</button>
+<aside id="aiPanel" class="hidden" role="dialog" aria-label="Assistente Kaizly">
   <header>
-    <div><b>Assistente FIT</b><div class="muted">Pergunte sobre seus dados ou peça para registrar algo.</div></div>
+    <div><b>Assistente Kaizly</b><div class="muted">Pergunte sobre seus dados ou peça para registrar algo.</div></div>
     <div style="display:flex"><button class="icon-btn" data-act="aiReset" title="Nova conversa" aria-label="Nova conversa">↺</button><button class="icon-btn" data-act="aiClose" aria-label="Fechar assistente">×</button></div>
   </header>
   <div id="aiLog" aria-live="polite"></div>
@@ -1196,11 +1196,11 @@ function closeMenu() { $("sidebar").classList.remove("open"); }
 // ============ TUTORIAL ============
 let tStep = 0, tName = "", tGoal = "gain";
 const TUT_ALL = [
-  { kind: "welcome", icon: "i-trophy", title: "Bem-vindo ao FITCORE!", desc: "Nutrição, treino, água, sono e evolução no mesmo lugar. Vamos configurar tudo em poucos passos." },
-  { kind: "account", icon: "i-target", title: "Crie sua conta", desc: "Com a conta, seus dados ficam guardados na nuvem: você não perde nada se trocar de celular e pode usar o FITCORE em vários aparelhos." },
+  { kind: "welcome", icon: "i-trophy", title: "Bem-vindo ao Kaizly!", desc: "Nutrição, treino, água, sono e evolução no mesmo lugar. Vamos configurar tudo em poucos passos." },
+  { kind: "account", icon: "i-target", title: "Crie sua conta", desc: "Com a conta, seus dados ficam guardados na nuvem: você não perde nada se trocar de celular e pode usar o Kaizly em vários aparelhos." },
   { kind: "name", icon: "i-help", title: "Como podemos chamar você?", desc: "Seu nome aparece no painel." },
   { kind: "goal", icon: "i-target", title: "Qual é seu objetivo?", desc: "Escolha o que melhor representa sua meta atual. Dá para mudar depois." },
-  { kind: "tour", icon: "i-home", title: "Quer um tour guiado?", desc: "Em uns 3 minutos eu mostro cada parte do FITCORE na própria tela: onde registrar refeições, treinos, água e sono, e como usar fichas e favoritas." }
+  { kind: "tour", icon: "i-home", title: "Quer um tour guiado?", desc: "Em uns 3 minutos eu mostro cada parte do Kaizly na própria tela: onde registrar refeições, treinos, água e sono, e como usar fichas e favoritas." }
 ];
 let tPages = TUT_ALL;
 function openTutorial() {
@@ -1267,7 +1267,7 @@ $("calcForm").onsubmit = e => {
   if (goal === "lose") { calories -= Math.min(300, tdee * 0.15); rec = "Déficit moderado. Priorize hábitos sustentáveis, alimentação variada e recuperação."; }
   if (!Number.isFinite(calories) || calories < 1200 || (goal === "lose" && (bmi < 18.5 || calories < 1500))) {
     $("recommendation").className = "notice warn";
-    text("recommendation", "Com esses dados, o FITCORE não define uma meta automática. Procure um nutricionista ou médico para definir uma meta segura para você.");
+    text("recommendation", "Com esses dados, o Kaizly não define uma meta automática. Procure um nutricionista ou médico para definir uma meta segura para você.");
     notify("Procure orientação profissional para definir sua meta.");
     return;
   }
@@ -1806,13 +1806,13 @@ async function copyText(txt) {
 }
 try { if (window.claude && window.claude.use) window.claude.use("downloads").then(d => { dl = d; }).catch(() => {}); } catch {}
 async function downloadBackup() {
-  if (dl) { try { await dl.save({ filename: "fitcore-backup-" + today() + ".json", data: backupJSON() }); notify("Backup salvo!"); } catch { notify("Download cancelado ou bloqueado. Use Copiar backup."); } return; }
-  try { const url = URL.createObjectURL(new Blob([backupJSON()], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = "fitcore-backup-" + today() + ".json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500); notify("Download iniciado. Se nada acontecer, use Copiar backup."); }
+  if (dl) { try { await dl.save({ filename: "kaizly-backup-" + today() + ".json", data: backupJSON() }); notify("Backup salvo!"); } catch { notify("Download cancelado ou bloqueado. Use Copiar backup."); } return; }
+  try { const url = URL.createObjectURL(new Blob([backupJSON()], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = "kaizly-backup-" + today() + ".json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500); notify("Download iniciado. Se nada acontecer, use Copiar backup."); }
   catch { notify("Download bloqueado aqui. Use Copiar backup."); }
 }
 async function restore(raw) {
   let b; try { b = JSON.parse(raw); } catch { return notify("Esse texto não é um backup válido."); }
-  if (!b || typeof b !== "object" || !("foods" in b || "workouts" in b || "progress" in b)) return notify("Esse arquivo não parece um backup do FITCORE.");
+  if (!b || typeof b !== "object" || !("foods" in b || "workouts" in b || "progress" in b)) return notify("Esse arquivo não parece um backup do Kaizly.");
   if (!await ask("Restaurar este backup? Os dados atuais deste navegador serão substituídos.", "Restaurar")) return;
   save("user", obj(b.user, { name: "", goal: "gain" })); save("profile", obj(b.profile, null)); save("foods", obj(b.foods, {})); save("workouts", arr(b.workouts));
   save("waters", obj(b.waters, {})); save("waterTarget", Number(b.waterTarget) || 2500); save("progress", arr(b.progress)); save("sleeps", arr(b.sleeps)); save("customFoods", arr(b.customFoods)); save("plans", arr(b.plans)); save("favMeals", arr(b.favMeals)); save("goals", arr(b.goals)); save("badges", obj(b.badges, {})); save("mealPlan", obj(b.mealPlan, {})); save("waterLog", obj(b.waterLog, {})); save("cups", arr(b.cups).length ? arr(b.cups) : [200, 250, 500]); save("cardio", arr(b.cardio));
@@ -1821,7 +1821,7 @@ async function restore(raw) {
 }
 $("importFile").onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(restore).finally(() => { e.target.value = ""; }); };
 async function resetData() {
-  if (!await ask("Todos os seus dados do FITCORE serão apagados: neste navegador, na sincronização e as fotos de progresso. Faça um backup antes, se quiser guardá-los.", "Apagar tudo")) return;
+  if (!await ask("Todos os seus dados do Kaizly serão apagados: neste navegador, na sincronização e as fotos de progresso. Faça um backup antes, se quiser guardá-los.", "Apagar tudo")) return;
   try { if (backend && backend.ready) await backend.clear(); } catch {}
   try { await phClear(); } catch {}
   try { Object.keys(localStorage).forEach(k => { if (k.startsWith(P)) localStorage.removeItem(k); }); } catch {}
@@ -1884,7 +1884,7 @@ document.addEventListener("keydown", e => {
 // ============ TOUR GUIADO ============
 const AI_ENABLED = false; // assistente desativado por enquanto: mude para true para reativar
 const TOUR = [
-  { page: "painel", sel: ".sidebar nav", msel: ".mobile-menu", t: "Menu do FITCORE", d: "Daqui você vai para cada área do FITCORE. No celular, use a barra de baixo para as áreas principais e o botão 'Mais' (ou este botão) para o resto." },
+  { page: "painel", sel: ".sidebar nav", msel: ".mobile-menu", t: "Menu do Kaizly", d: "Daqui você vai para cada área do Kaizly. No celular, use a barra de baixo para as áreas principais e o botão 'Mais' (ou este botão) para o resto." },
   { page: "painel", sel: "#firstSteps", t: "Primeiros passos", d: "Uma lista do que fazer para começar bem. Cada passo é marcado sozinho quando você faz a ação, e o cartão some quando você completa tudo." },
   { page: "painel", sel: ".ring-card", t: "Anel de calorias", d: "Mostra quanto você já comeu hoje em relação à sua meta. O anel enche conforme você registra refeições e fica laranja se passar mais de 10% da meta." },
   { page: "painel", sel: "#mProt", up: ".card", t: "Macronutrientes", d: "Proteínas, carboidratos e gorduras do dia, comparados com as metas que a calculadora definiu." },
@@ -1893,9 +1893,9 @@ const TOUR = [
   { page: "painel", sel: "#reportCard", t: "Relatório da semana", d: "Gera uma imagem com seus últimos 7 dias: treinos, volume, recordes, médias de calorias, proteína, água e sono. Dá para baixar ou copiar o texto." },
   { page: "painel", sel: "#checkin", t: "Check-in do dia", d: "De manhã e à tarde aparece este cartão: registre como dormiu e, se quiser, o peso do dia em dois toques. Some sozinho depois do registro." },
   { page: "painel", sel: "[data-act=pageHelp]", t: "Ajuda em qualquer página", d: "Em dúvida? Toque em 'Ajuda desta página' para ver um tour só da página aberta. A Central de ajuda, em Configurações, tem um tour para cada área." },
-  { page: "calculadora", sel: "#calcForm", up: ".card", t: "Calculadora metabólica", d: "Informe idade, sexo, peso, altura, nível de atividade e objetivo. O FITCORE estima seu gasto diário e calcula metas de calorias e macros." },
+  { page: "calculadora", sel: "#calcForm", up: ".card", t: "Calculadora metabólica", d: "Informe idade, sexo, peso, altura, nível de atividade e objetivo. O Kaizly estima seu gasto diário e calcula metas de calorias e macros." },
   { page: "calculadora", sel: "#rCalories", up: ".card", t: "Suas metas", d: "Aqui aparecem metabolismo basal, gasto diário, meta calórica, IMC e macros. Essas metas alimentam o painel e o diário. Refaça o cálculo quando seu peso mudar." },
-  { page: "alimentacao", sel: "#alimentacao .tabs", t: "Abas", d: "As páginas maiores são divididas em abas, como Diário, Semana e Favoritas. Elas ficam presas no topo enquanto você rola, e o FITCORE lembra a última que você usou." },
+  { page: "alimentacao", sel: "#alimentacao .tabs", t: "Abas", d: "As páginas maiores são divididas em abas, como Diário, Semana e Favoritas. Elas ficam presas no topo enquanto você rola, e o Kaizly lembra a última que você usou." },
   { page: "alimentacao", sel: ".datenav", t: "Escolha o dia", d: "O diário abre em hoje. Use as setas ou o calendário para ver, completar ou corrigir dias anteriores." },
   { page: "alimentacao", sel: "#foodForm", up: ".card", t: "Adicionar alimento", d: "Escolha a refeição, busque o alimento pelo nome, defina os gramas (há atalhos de 50 a 300 g) e confira a prévia de calorias e macros antes de registrar." },
   { page: "alimentacao", sel: "[data-act=scanBarcode]", t: "Código de barras", d: "No app, toque aqui e aponte a câmera para o código da embalagem: o alimento entra com as informações nutricionais certas. Também dá para digitar os números." },
@@ -1905,17 +1905,17 @@ const TOUR = [
   { page: "alimentacao", sel: "#customFoodForm", up: ".card", t: "Alimentos personalizados", d: "Não achou um alimento? Cadastre com os valores por 100 g da embalagem. Ele aparece na busca marcado como '(seu)'." },
   { page: "cardapio", sel: "#planDays", t: "Cardápio da semana", d: "Escolha o dia da semana e monte as refeições. 'Registrar este dia no diário de hoje' lança tudo de uma vez no diário." },
   { page: "cardapio", sel: "#shopList", up: ".card", t: "Lista de compras", d: "Soma automaticamente tudo o que está no cardápio. Marque o que já comprou ou copie a lista para mandar no WhatsApp." },
-  { page: "treinos", sel: "#trainingForm", up: ".card", t: "Registrar exercício", d: "Digite o exercício, as séries, as repetições e a carga. Se você já fez esse exercício, o FITCORE mostra a última vez e preenche os campos." },
+  { page: "treinos", sel: "#trainingForm", up: ".card", t: "Registrar exercício", d: "Digite o exercício, as séries, as repetições e a carga. Se você já fez esse exercício, o Kaizly mostra a última vez e preenche os campos." },
   { page: "treinos", sel: "#timer", up: ".notice", t: "Cronômetro de descanso", d: "Escolha 60 s, 90 s, 2 ou 3 min entre as séries. Ele avisa com som e vibração quando o descanso acaba." },
   { page: "treinos", sel: "#planList", up: ".card", t: "Fichas de treino", d: "Salve um treino como ficha (Treino A, B, C...). Ao tocar em 'Iniciar', os exercícios vêm com a última carga usada. Use o 'Modo tela cheia' na academia: um exercício por vez, séries marcadas e descanso automático." },
   { page: "treinos", sel: "#progList", t: "Treinos prontos", d: "Programas para iniciante, intermediário e avançado, inclusive em casa. Um toque e as fichas entram na sua lista." },
   { page: "treinos", sel: "#heat", up: ".card", t: "Frequência", d: "Cada quadrado é um dia das últimas 18 semanas. Quanto mais forte, mais exercícios você registrou naquele dia." },
   { page: "treinos", sel: "#libList", up: ".card", t: "Biblioteca de exercícios", d: "74 exercícios com dicas de execução, filtrados por grupo muscular. 'Usar' leva o exercício para o formulário de registro." },
   { page: "treinos", sel: "#rmOut", up: ".card", t: "Calculadora de 1RM", d: "Informe uma carga e quantas repetições você fez: ela estima sua carga máxima e mostra quanto usar em cada porcentagem." },
-  { page: "treinos", sel: "#swTime", up: ".card", t: "Cardio", d: "Use o cronômetro durante a caminhada, corrida ou bike, ou registre a sessão depois. O FITCORE estima as calorias e soma seus minutos da semana." },
+  { page: "treinos", sel: "#swTime", up: ".card", t: "Cardio", d: "Use o cronômetro durante a caminhada, corrida ou bike, ou registre a sessão depois. O Kaizly estima as calorias e soma seus minutos da semana." },
   { page: "treinos", sel: "#loadSvg", up: ".card", t: "Evolução de carga", d: "Escolha um exercício e veja como sua carga máxima mudou ao longo do tempo." },
   { page: "treinos", sel: "#trainingHistory", t: "Recordes e histórico", d: "Suas maiores cargas, com o 1RM estimado, e todos os treinos por dia. Qualquer exercício pode ser editado, e qualquer dia pode virar ficha com 'Salvar como ficha'." },
-  { page: "hidratacao", sel: "#waterAmount", up: ".card", t: "Hidratação", d: "Registre a água com os botões dos seus copos. O FITCORE avisa se você está no ritmo para bater a meta no horário atual." },
+  { page: "hidratacao", sel: "#waterAmount", up: ".card", t: "Hidratação", d: "Registre a água com os botões dos seus copos. O Kaizly avisa se você está no ritmo para bater a meta no horário atual." },
   { page: "hidratacao", sel: "#cupList", up: ".card", t: "Seus copos", d: "Cadastre os tamanhos que você usa de verdade, como sua garrafa de 750 ml. Embaixo, cada registro do dia aparece com o horário." },
   { page: "evolucao", sel: "#progressForm", up: ".card", t: "Registro corporal", d: "Anote peso e, se quiser, cintura, braço, peitoral e coxa. Registrar de novo na mesma data substitui o registro." },
   { page: "evolucao", sel: "#weightSvg", up: ".card", t: "Gráfico de evolução", d: "Troque a medida no seletor do canto para ver peso ou medidas. Embaixo ficam a variação total e a da cintura." },
@@ -1924,11 +1924,11 @@ const TOUR = [
   { page: "sono", sel: "#sleepForm", up: ".card", t: "Sono", d: "Registre as horas dormidas e a qualidade. Ao lado ficam os últimos 7 dias com a média; no histórico, cada noite pode ser editada." },
   { page: "metas", sel: "#goalForm", up: ".card", t: "Metas pessoais", d: "Crie metas de carga num exercício, dias de treino por semana, sequência, peso ou cintura. O progresso é calculado sozinho com o que você registra no site." },
   { page: "metas", sel: "#chIntro", t: "Desafios entre amigos", d: "Crie um grupo e mande o código para os amigos entrarem. Cada semana tem um ranking: treino vale 10 pontos, meta de água 5, refeições registradas 3 e noite bem dormida 3. O grupo só vê seu apelido e seus pontos." },
-  { page: "metas", sel: "#badgeGrid", t: "Conquistas", d: "Selos que você desbloqueia usando o FITCORE: treinos, recordes, sequências, água, sono e metas. Os bloqueados mostram quanto falta." },
-  { page: "ajustes", sel: "#remCard", t: "Lembretes", d: "No app Android ou no iPhone (com o FITCORE na Tela de Início), ligue os lembretes de água, refeições, treino e sono e escolha os horários. Eles chegam como notificação mesmo com o app fechado." },
-  { page: "ajustes", sel: "#syncText", up: ".card", t: "Sincronização", d: "Seus dados ficam salvos na nuvem e aparecem em qualquer aparelho: pela sua conta Claude quando o FITCORE é aberto no Claude, ou pela conta FITCORE no app. Aqui você vê a última sincronização." },
+  { page: "metas", sel: "#badgeGrid", t: "Conquistas", d: "Selos que você desbloqueia usando o Kaizly: treinos, recordes, sequências, água, sono e metas. Os bloqueados mostram quanto falta." },
+  { page: "ajustes", sel: "#remCard", t: "Lembretes", d: "No app Android ou no iPhone (com o Kaizly na Tela de Início), ligue os lembretes de água, refeições, treino e sono e escolha os horários. Eles chegam como notificação mesmo com o app fechado." },
+  { page: "ajustes", sel: "#syncText", up: ".card", t: "Sincronização", d: "Seus dados ficam salvos na nuvem e aparecem em qualquer aparelho: pela sua conta Claude quando o Kaizly é aberto no Claude, ou pela conta Kaizly no app. Aqui você vê a última sincronização." },
   { page: "ajustes", sel: "#importFile", up: ".card", t: "Backup", d: "Guarde uma cópia dos seus dados de vez em quando: dá para copiar, baixar e restaurar. Também dá para exportar planilhas (CSV) de alimentação, treinos, cardio, medidas e sono." },
-  AI_ENABLED && { page: "ajustes", sel: "#aiFab", t: "Assistente FIT", d: "Converse com a IA: ela analisa seu dia, sugere refeições e treinos, explica o site e pode registrar água, alimentos e exercícios quando você pedir." }
+  AI_ENABLED && { page: "ajustes", sel: "#aiFab", t: "Assistente Kaizly", d: "Converse com a IA: ela analisa seu dia, sugere refeições e treinos, explica o site e pode registrar água, alimentos e exercícios quando você pedir." }
 ].filter(Boolean);
 const PAGE_NAMES = { painel: "Painel", calculadora: "Calculadora", alimentacao: "Alimentação", cardapio: "Cardápio da semana", treinos: "Treinos", hidratacao: "Hidratação", evolucao: "Evolução corporal", sono: "Sono e descanso", metas: "Metas e conquistas", admin: "Administrador", ajustes: "Configurações" };
 const PAGE_DESC = { painel: "Resumo do dia: calorias, macros, água, treino, sono e semana.", calculadora: "Metas de calorias e macronutrientes.", alimentacao: "Diário, busca, resumo da semana, favoritas e alimentos próprios.", cardapio: "Planejamento das refeições e lista de compras.", treinos: "Registro, cronômetro, fichas, frequência e cargas.", hidratacao: "Água do dia e meta.", evolucao: "Peso, medidas e gráfico.", sono: "Horas, qualidade e média semanal.", metas: "Objetivos com progresso automático e selos.", ajustes: "Perfil, tema e backup dos dados." };
@@ -2041,7 +2041,7 @@ function aiContext() {
   return L.join("\n");
 }
 function aiRules() {
-  return "Você é o Assistente FIT, dentro do FITCORE, um site de nutrição, treino, hidratação, sono e evolução corporal para adultos.\n" +
+  return "Você é o Assistente Kaizly, dentro do Kaizly, um site de nutrição, treino, hidratação, sono e evolução corporal para adultos.\n" +
   "Estilo: português do Brasil, direto, prático e motivador, como um bom treinador. Respostas curtas (até uns 120 palavras) a menos que peçam detalhes. Texto simples, SEM markdown: nada de #, ** ou tabelas; para listas use linhas começando com '• '.\n" +
   "Use os dados do usuário abaixo quando ajudarem e cite números concretos. Valores nutricionais do site são aproximados.\n" +
   (aiToolsOk ? "Ferramentas: você pode registrar água, alimentos do catálogo e exercícios, abrir páginas e mostrar o tour de ajuda. Registre SOMENTE quando o usuário pedir ou disser claramente que comeu, bebeu ou treinou; depois confirme em uma frase o que registrou. Para alimentos, use search_foods antes para achar o nome exato do catálogo; se não existir algo parecido, diga e sugira cadastrar um alimento personalizado. Se faltar a quantidade, pergunte antes de registrar (ou use uma porção comum e diga qual usou).\n" : "Você não consegue registrar nada nesta versão: explique ao usuário onde registrar no site.\n") +
@@ -2086,12 +2086,12 @@ let aiBubble = null;
 function aiAction(txt) { const m = el("div", "msg act", "✓ " + txt); if (aiBubble && aiBubble.isConnected) $("aiLog").insertBefore(m, aiBubble); else $("aiLog").append(m); }
 function aiOpen() {
   closeMenu(); $("aiPanel").classList.remove("hidden"); $("aiFab").classList.add("hidden");
-  if (!aiWelcomed) { aiWelcomed = true; aiMsg("ai", "Oi" + (user.name ? ", " + user.name : "") + "! Sou o Assistente FIT. Posso analisar seu dia, sugerir refeições e treinos, explicar qualquer função do site" + (aiToolsOk ? " e registrar coisas para você — é só dizer, por exemplo, \"bebi 500 ml de água\" ou \"fiz 3×10 de agachamento com 60 kg\"." : ".")); }
+  if (!aiWelcomed) { aiWelcomed = true; aiMsg("ai", "Oi" + (user.name ? ", " + user.name : "") + "! Sou o Assistente Kaizly. Posso analisar seu dia, sugerir refeições e treinos, explicar qualquer função do site" + (aiToolsOk ? " e registrar coisas para você — é só dizer, por exemplo, \"bebi 500 ml de água\" ou \"fiz 3×10 de agachamento com 60 kg\"." : ".")); }
   setTimeout(() => $("aiInput").focus(), 50);
 }
 function aiClose() { $("aiPanel").classList.add("hidden"); if (sampleFn) $("aiFab").classList.remove("hidden"); }
 function aiSetBusy(b) { aiBusy = b; text("aiSend", b ? "Parar" : "Enviar"); $("aiSend").classList.toggle("secondary", b); }
-const AI_ERR = { not_granted: "Você não permitiu que o FITCORE use a IA. Recarregue a página para tentar de novo.", sampling_disabled: "A IA não está disponível para esta conta.", rate_limited: "Muitas mensagens seguidas ou limite de uso atingido. Tente de novo daqui a pouco.", session_expired: "Sua sessão do Claude expirou. Entre de novo e tente outra vez.", refused: "Não consigo ajudar com isso. Tente perguntar de outro jeito.", prompt_too_large: "A conversa ficou longa demais. Toque em ↺ para começar uma nova." };
+const AI_ERR = { not_granted: "Você não permitiu que o Kaizly use a IA. Recarregue a página para tentar de novo.", sampling_disabled: "A IA não está disponível para esta conta.", rate_limited: "Muitas mensagens seguidas ou limite de uso atingido. Tente de novo daqui a pouco.", session_expired: "Sua sessão do Claude expirou. Entre de novo e tente outra vez.", refused: "Não consigo ajudar com isso. Tente perguntar de outro jeito.", prompt_too_large: "A conversa ficou longa demais. Toque em ↺ para começar uma nova." };
 async function aiSend(q) {
   q = String(q == null ? $("aiInput").value : q).trim();
   if (!q || aiBusy || !sampleFn) return;
@@ -2398,7 +2398,7 @@ Object.assign(actions, {
   shopReset: () => { shopChecked = {}; save("shopChecked", shopChecked); renderShop(); },
   shopCopy: async () => {
     const items = shopItems(); if (!items.length) return notify("A lista está vazia.");
-    const txt = "Lista de compras FITCORE\n" + items.map(([n, g]) => (shopChecked[n] ? "✓ " : "• ") + n + ": " + qty(g)).join("\n");
+    const txt = "Lista de compras Kaizly\n" + items.map(([n, g]) => (shopChecked[n] ? "✓ " : "• ") + n + ": " + qty(g)).join("\n");
     notify(await copyText(txt) ? "Lista copiada!" : "Não foi possível copiar aqui.");
   }
 });
@@ -2444,7 +2444,7 @@ function weekStats() {
 }
 function reportText() {
   const s = weekStats(), r = v => v == null ? "--" : fmt(v, 0);
-  return "Minha semana no FITCORE (" + shortDate(s.from) + " a " + shortDate(s.to) + ")\n" +
+  return "Minha semana no Kaizly (" + shortDate(s.from) + " a " + shortDate(s.to) + ")\n" +
     "• Treinos: " + s.days + " de 7 dias (" + s.ex + " exercícios)\n• Volume levantado: " + fmt(s.vol, 0) + " kg\n• Recordes: " + s.rec + "\n" +
     "• Média de calorias: " + r(s.kcal) + " kcal · proteína: " + r(s.prot) + " g\n• Água: " + (s.water == null ? "--" : fmt(s.water / 1000, 1) + " L/dia") + " · meta batida em " + s.whit + " dias\n" +
     "• Sono médio: " + (s.sleep == null ? "--" : fmt(s.sleep) + " h") + "\n• Sequência atual: " + s.streak + " dias" + (s.w1 != null ? "\n• Peso: " + fmt(s.w0) + " → " + fmt(s.w1) + " kg" : "");
@@ -2452,13 +2452,13 @@ function reportText() {
 function rr(x, X, Y, W, H, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
 async function drawReport() {
   const s = weekStats(), c = $("reportCanvas"), x = c.getContext("2d"), W = 1080, H = 1350;
-  try { await Promise.all([document.fonts.load("italic 900 100px 'Barlow Condensed'"), document.fonts.load("800 80px 'Barlow Condensed'"), document.fonts.load("600 28px Inter")]); } catch {}
-  const BC = "'Barlow Condensed', 'Arial Narrow', sans-serif", IN = "Inter, Arial, sans-serif", LIME = "#b9f83e";
-  x.fillStyle = "#090d12"; x.fillRect(0, 0, W, H);
-  const g = x.createRadialGradient(920, 140, 40, 920, 140, 760); g.addColorStop(0, "rgba(185,248,62,.24)"); g.addColorStop(1, "rgba(185,248,62,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  x.font = "italic 900 60px " + BC; x.fillStyle = "#f5f7fa"; x.fillText("FIT", 72, 118); x.fillStyle = LIME; x.fillText("CORE", 72 + x.measureText("FIT").width, 118);
+  try { await Promise.all([document.fonts.load("italic 900 100px 'Barlow Condensed'"), document.fonts.load("800 80px 'Barlow Condensed'"), document.fonts.load("600 28px Inter"), document.fonts.load("800 58px Poppins")]); } catch {}
+  const BC = "'Barlow Condensed', 'Arial Narrow', sans-serif", IN = "Inter, Arial, sans-serif", LIME = "#8b5cf6";
+  x.fillStyle = "#0f0b1a"; x.fillRect(0, 0, W, H);
+  const g = x.createRadialGradient(920, 140, 40, 920, 140, 760); g.addColorStop(0, "rgba(139,92,246,.24)"); g.addColorStop(1, "rgba(139,92,246,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.font = "800 58px Poppins, " + IN; x.fillStyle = "#f6f3ff"; x.fillText("kaiz", 72, 118); x.fillStyle = "#ec4899"; x.fillText("ly", 72 + x.measureText("kaiz").width, 118);
   x.font = "italic 900 118px " + BC; x.fillStyle = "#f5f7fa"; x.fillText("MINHA SEMANA", 66, 258);
-  x.font = "500 32px " + IN; x.fillStyle = "#97a3b5"; x.fillText(shortDate(s.from) + " a " + shortDate(s.to) + (user.name ? " · " + user.name : ""), 72, 312);
+  x.font = "500 32px " + IN; x.fillStyle = "#a59dc4"; x.fillText(shortDate(s.from) + " a " + shortDate(s.to) + (user.name ? " · " + user.name : ""), 72, 312);
   const tiles = [
     ["Dias de treino", String(s.days), "de 7"], ["Volume levantado", fmt(s.vol, 0), "kg"],
     ["Recordes batidos", String(s.rec), s.rec === 1 ? "recorde" : "recordes"], ["Calorias por dia", s.kcal == null ? "--" : fmt(s.kcal, 0), "kcal"],
@@ -2467,10 +2467,10 @@ async function drawReport() {
   ];
   tiles.forEach(([lab, val, unit], i) => {
     const X = i % 2 ? 556 : 72, Y = 372 + Math.floor(i / 2) * 206, TW = 452, TH = 182;
-    rr(x, X, Y, TW, TH, 26); x.fillStyle = "#121821"; x.fill(); x.lineWidth = 2; x.strokeStyle = "#263040"; x.stroke();
-    x.font = "600 27px " + IN; x.fillStyle = "#97a3b5"; x.fillText(lab, X + 32, Y + 52);
+    rr(x, X, Y, TW, TH, 26); x.fillStyle = "#17122a"; x.fill(); x.lineWidth = 2; x.strokeStyle = "#30264f"; x.stroke();
+    x.font = "600 27px " + IN; x.fillStyle = "#a59dc4"; x.fillText(lab, X + 32, Y + 52);
     x.font = "800 86px " + BC; x.fillStyle = i === 0 ? LIME : "#f5f7fa"; x.fillText(val, X + 30, Y + 146);
-    const vw = x.measureText(val).width; x.font = "600 28px " + IN; x.fillStyle = "#97a3b5"; x.fillText(unit, X + 42 + vw, Y + 144);
+    const vw = x.measureText(val).width; x.font = "600 28px " + IN; x.fillStyle = "#a59dc4"; x.fillText(unit, X + 42 + vw, Y + 144);
   });
   x.font = "600 30px " + IN; x.fillStyle = "#f5f7fa";
   const foot = [s.w1 != null ? "Peso: " + fmt(s.w0) + " → " + fmt(s.w1) + " kg" : null, s.badges ? s.badges + (s.badges === 1 ? " conquista nova" : " conquistas novas") : null, s.whit ? "Meta de água em " + s.whit + (s.whit === 1 ? " dia" : " dias") : null].filter(Boolean).join("   ·   ");
@@ -2483,7 +2483,7 @@ Object.assign(actions, {
   reportClose: () => $("report").classList.add("hidden"),
   reportCopy: async () => { notify(await copyText(reportText()) ? "Texto do relatório copiado!" : "Não foi possível copiar aqui."); },
   reportSave: () => {
-    const name = "fitcore-semana-" + today() + ".png";
+    const name = "kaizly-semana-" + today() + ".png";
     $("reportCanvas").toBlob(async b => {
       if (!b) return notify("Não foi possível gerar a imagem.");
       if (dl) { try { await dl.save({ filename: name, data: b }); notify("Imagem salva!"); } catch (e) { notify(e && e.code === "declined" ? "Download cancelado." : "Não deu para baixar aqui. Tire um print da imagem."); } return; }
@@ -2562,7 +2562,7 @@ function renderCompare(mk) {
 }
 $("cmpA").onchange = () => renderCompare(); $("cmpB").onchange = () => renderCompare(); $("cmpPose").onchange = () => renderCompare();
 
-// ============ SINCRONIZAÇÃO (conta Claude ou conta FITCORE na nuvem) ============
+// ============ SINCRONIZAÇÃO (conta Claude ou conta Kaizly na nuvem) ============
 var SYNC_KEYS = ["user", "profile", "foods", "workouts", "waters", "waterTarget", "progress", "sleeps", "customFoods", "plans", "favMeals", "goals", "badges", "mealPlan", "shopChecked", "waterLog", "cups", "cardio", "barcodes", "theme", "tutorialSeen"];
 var backend = null, pushTimer = null, pushing = false, lastPull = 0, syncSt = "wait", sb = null, supaUser = null;
 var pendingKeys = new Set();
@@ -2572,11 +2572,11 @@ function setLocalT(k, t) { try { localStorage.setItem(P + "_t_" + k, String(t));
 function hhmm(t) { return new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); }
 function lastSyncT() { try { return +localStorage.getItem(P + "_lastSync") || 0; } catch { return 0; } }
 function setSync(st) {
-  syncSt = st; const last = lastSyncT(), where = backend && backend.name === "claude" ? "na sua conta Claude e aparecem em qualquer aparelho onde você abrir o FITCORE pelo Claude" : "na sua conta FITCORE e aparecem em qualquer aparelho em que você entrar";
+  syncSt = st; const last = lastSyncT(), where = backend && backend.name === "claude" ? "na sua conta Claude e aparecem em qualquer aparelho onde você abrir o Kaizly pelo Claude" : "na sua conta Kaizly e aparecem em qualquer aparelho em que você entrar";
   const T = {
     wait: "Verificando…",
     off: "Indisponível aqui. Seus dados continuam salvos neste aparelho; use o backup para levá-los a outro lugar.",
-    login: "Entre ou crie uma conta para guardar seus dados na nuvem e usar o FITCORE em mais de um aparelho. Sem conta, tudo continua salvo neste aparelho.",
+    login: "Entre ou crie uma conta para guardar seus dados na nuvem e usar o Kaizly em mais de um aparelho. Sem conta, tudo continua salvo neste aparelho.",
     syncing: "Sincronizando…",
     pending: "Ativa · enviando alterações…",
     ok: "Ativa. Seus dados ficam salvos " + where + "." + (last ? " Última sincronização às " + hhmm(last) + "." : ""),
@@ -2584,7 +2584,7 @@ function setSync(st) {
     full: "O espaço de sincronização está cheio. Seus dados continuam salvos neste aparelho; apague registros antigos ou use o backup."
   };
   text("syncText", T[st] || "");
-  text("sideSync", st === "ok" || st === "pending" ? "FITCORE · sincronizado" + (last ? " às " + hhmm(last) : "") : st === "syncing" ? "FITCORE · sincronizando…" : "FITCORE · dados salvos neste aparelho.");
+  text("sideSync", st === "ok" || st === "pending" ? "Kaizly · sincronizado" + (last ? " às " + hhmm(last) : "") : st === "syncing" ? "Kaizly · sincronizando…" : "Kaizly · dados salvos neste aparelho.");
 }
 function queuePush(k) { if (!backend || !backend.ready) return; pendingKeys.add(k); clearTimeout(pushTimer); pushTimer = setTimeout(flushSync, 1500); if (syncSt === "ok") setSync("pending"); }
 async function flushSync() {
@@ -2646,7 +2646,7 @@ function claudeBackend(d, id) {
     async clear() { for (const k of SYNC_KEYS) await col().doc(k).delete(); }
   };
 }
-// conta FITCORE no Supabase (app instalado ou site próprio)
+// conta Kaizly no Supabase (app instalado ou site próprio)
 function supaBackend() {
   return {
     name: "nuvem", get ready() { return !!supaUser; },
@@ -2703,11 +2703,11 @@ async function supaAuthRun(mode, emailIn, pwIn, msgId) {
   try {
     if (mode === "in") { const { error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; say("Conectado! Sincronizando seus dados…"); }
     else if (mode === "up") {
-      const { data, error } = await sb.auth.signUp({ email, password: pw, options: { emailRedirectTo: "https://fitcoreoficial.com.br/" } }); if (error) throw error;
+      const { data, error } = await sb.auth.signUp({ email, password: pw, options: { emailRedirectTo: "https://kaizly.com.br/" } }); if (error) throw error;
       if (data && data.user && Array.isArray(data.user.identities) && !data.user.identities.length) throw { message: "already registered" };
-      say(data.session ? "Conta criada e conectada!" : "Conta criada! Abra o email do FITCORE e toque em \"Confirmar meu e-mail\". Se não achar, olhe na pasta Spam. Depois volte aqui e toque em \"Já tenho conta\".");
+      say(data.session ? "Conta criada e conectada!" : "Conta criada! Abra o email do Kaizly e toque em \"Confirmar meu e-mail\". Se não achar, olhe na pasta Spam. Depois volte aqui e toque em \"Já tenho conta\".");
     }
-    else { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: "https://fitcoreoficial.com.br/" }); if (error) throw error; say("Se esse email tiver conta, enviamos um link para criar uma nova senha. Se não achar, olhe na pasta Spam."); }
+    else { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: "https://kaizly.com.br/" }); if (error) throw error; say("Se esse email tiver conta, enviamos um link para criar uma nova senha. Se não achar, olhe na pasta Spam."); }
   } catch (e) { say(authMsg(e)); }
 }
 function startSupa() {
@@ -2740,7 +2740,7 @@ Object.assign(actions, {
   syncNow: () => syncNow(false),
   supaUp: () => supaAuth("up"), supaReset: () => supaAuth("reset"),
   supaDelete: async () => {
-    if (!await ask("Excluir sua conta FITCORE? Seus dados na nuvem serão apagados para sempre. Os dados deste aparelho continuam aqui até você apagá-los em Configurações.", "Excluir conta")) return;
+    if (!await ask("Excluir sua conta Kaizly? Seus dados na nuvem serão apagados para sempre. Os dados deste aparelho continuam aqui até você apagá-los em Configurações.", "Excluir conta")) return;
     try { const { error } = await sb.rpc("delete_my_account"); if (error) throw error; await sb.auth.signOut(); notify("Conta excluída."); } catch (e) { notify(authMsg(e)); }
   },
   supaOut: async () => { if (!await ask("Sair da conta neste aparelho? Seus dados continuam salvos aqui e na nuvem.", "Sair")) return; await flushSync(); await sb.auth.signOut(); notify("Você saiu da conta."); }
@@ -2862,8 +2862,8 @@ function exportCSV(kind) {
   if (kind === "sleep") { head = ["Data", "Horas", "Qualidade"]; sleeps.forEach(x => rowsOut.push([x.date, csvNum(x.hours, 2), x.quality])); }
   if (!rowsOut.length) return notify("Ainda não há registros para exportar.");
   const csv = "﻿" + [head, ...rowsOut].map(r => r.map(csvCell).join(";")).join("\r\n");
-  const names = { foods: "alimentacao", workouts: "treinos", cardio: "cardio", body: "peso-e-medidas", sleep: "sono" }, name = "fitcore-" + names[kind] + "-" + today() + ".csv";
-  if (dl) { dl.save({ filename: name, data: csv }).then(() => notify("Planilha salva!")).catch(e => notify(e && e.code === "declined" ? "Download cancelado." : "Não deu para baixar aqui. Tente abrir o FITCORE no navegador do computador.")); return; }
+  const names = { foods: "alimentacao", workouts: "treinos", cardio: "cardio", body: "peso-e-medidas", sleep: "sono" }, name = "kaizly-" + names[kind] + "-" + today() + ".csv";
+  if (dl) { dl.save({ filename: name, data: csv }).then(() => notify("Planilha salva!")).catch(e => notify(e && e.code === "declined" ? "Download cancelado." : "Não deu para baixar aqui. Tente abrir o Kaizly no navegador do computador.")); return; }
   try { const u = URL.createObjectURL(new Blob([csv], { type: "text/csv" })), a = document.createElement("a"); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500); } catch { notify("Não deu para baixar aqui."); }
 }
 
@@ -2885,10 +2885,10 @@ function renderReminders() {
   $("remBody").classList.toggle("hidden", !ok);
   let intro = "Notificações no celular para beber água, comer, treinar e dormir, mesmo com o app fechado.";
   if (!ok) {
-    if (isIOSDev() && !isStandalone() && !capNative) intro = "No iPhone, os lembretes funcionam com o FITCORE na Tela de Início: no Safari, toque em Compartilhar → Adicionar à Tela de Início, abra o app pelo ícone e volte aqui.";
+    if (isIOSDev() && !isStandalone() && !capNative) intro = "No iPhone, os lembretes funcionam com o Kaizly na Tela de Início: no Safari, toque em Compartilhar → Adicionar à Tela de Início, abra o app pelo ícone e volte aqui.";
     else if (pushCapable() && !supaUser) intro = "Entre na sua conta (acima) para ligar os lembretes. Eles chegam como notificação, mesmo com o app fechado.";
-    else intro = "Os lembretes funcionam no app Android e no iPhone. Baixe em fitcoreoficial.com.br/baixar";
-  } else if (!lnPlugin() && "Notification" in window && Notification.permission === "denied") intro = "As notificações estão bloqueadas para o FITCORE. Libere nos ajustes do aparelho (no iPhone: Ajustes → Notificações → FITCORE) e salve de novo.";
+    else intro = "Os lembretes funcionam no app Android e no iPhone. Baixe em kaizly.com.br/baixar";
+  } else if (!lnPlugin() && "Notification" in window && Notification.permission === "denied") intro = "As notificações estão bloqueadas para o Kaizly. Libere nos ajustes do aparelho (no iPhone: Ajustes → Notificações → Kaizly) e salve de novo.";
   text("remIntro", intro);
   if (!ok) return;
   REM_FIELDS.forEach(([id, k]) => { const e = $(id); if (e.type === "checkbox") e.checked = !!remCfg[k]; else e.value = remCfg[k]; });
@@ -2901,7 +2901,7 @@ function buildNotifs() {
   const n = [], ex = page => ({ page });
   if (remCfg.water) {
     const a = hm(remCfg.waterFrom), b = hm(remCfg.waterTo); let t = a.hour * 60 + a.minute; const end = b.hour * 60 + b.minute; let i = 0;
-    const msgs = ["Hora de um copo de água 💧", "Bora hidratar? Um copo agora ajuda a bater a meta.", "Pausa rápida: beba água e registre no FITCORE.", "Seu corpo agradece: um copo de água agora."];
+    const msgs = ["Hora de um copo de água 💧", "Bora hidratar? Um copo agora ajuda a bater a meta.", "Pausa rápida: beba água e registre no Kaizly.", "Seu corpo agradece: um copo de água agora."];
     while (t <= end && i < 20) { n.push({ id: 100 + i, title: "Beber água", body: msgs[i % msgs.length], schedule: { on: { hour: Math.floor(t / 60), minute: t % 60 }, allowWhileIdle: true }, extra: ex("hidratacao") }); t += remCfg.waterEvery; i++; }
   }
   [["breakfast", "Café da manhã", "Comece o dia bem: registre seu café da manhã."], ["lunch", "Almoço", "Hora do almoço! Não esqueça de registrar a refeição."], ["snack", "Lanche da tarde", "Um lanche com proteína ajuda a bater a meta do dia."], ["dinner", "Jantar", "Hora do jantar. Confira quanto falta das suas metas."]].forEach(([k, title, body], j) => {
@@ -2909,8 +2909,8 @@ function buildNotifs() {
   });
   if (remCfg.workout) remCfg.days.forEach(d => n.push({ id: 300 + d, title: "Hora do treino 🏋️", body: pick(["Bora treinar! Abra sua ficha e registre as séries.", "O treino de hoje te espera. Consistência é tudo.", "Hora de evoluir: vamos para o treino?"]), schedule: { on: { weekday: d, ...hm(remCfg.workoutT) }, allowWhileIdle: true }, extra: ex("treinos") }));
   if (remCfg.bed) n.push({ id: 400, title: "Hora de desacelerar 😴", body: "Dormir bem faz parte do treino. Que tal ir se preparando para dormir?", schedule: { on: hm(remCfg.bedT), allowWhileIdle: true }, extra: ex("sono") });
-  if (remCfg.morning) n.push({ id: 401, title: "Bom dia! ☀️", body: "Como foi sua noite? Faça o check-in de sono no FITCORE.", schedule: { on: hm(remCfg.morningT), allowWhileIdle: true }, extra: ex("painel") });
-  return n.map(x => ({ ...x, smallIcon: "ic_stat_fitcore", iconColor: "#B9F83E" }));
+  if (remCfg.morning) n.push({ id: 401, title: "Bom dia! ☀️", body: "Como foi sua noite? Faça o check-in de sono no Kaizly.", schedule: { on: hm(remCfg.morningT), allowWhileIdle: true }, extra: ex("painel") });
+  return n.map(x => ({ ...x, smallIcon: "ic_stat_kaizly", iconColor: "#8B5CF6" }));
 }
 async function lnEnsurePermission() {
   const L = lnPlugin(); if (!L) return false;
@@ -2950,7 +2950,7 @@ async function applyReminders(silent) {
   const L = lnPlugin(); if (!L) return;
   try {
     const list = buildNotifs();
-    if (list.length && !await lnEnsurePermission()) { if (!silent) { text("remStatus", "As notificações estão bloqueadas. Libere em Configurações do Android → Apps → FITCORE → Notificações."); notify("Permita as notificações para receber os lembretes."); } return; }
+    if (list.length && !await lnEnsurePermission()) { if (!silent) { text("remStatus", "As notificações estão bloqueadas. Libere em Configurações do Android → Apps → Kaizly → Notificações."); notify("Permita as notificações para receber os lembretes."); } return; }
     const pend = await L.getPending(); if (pend && pend.notifications && pend.notifications.length) await L.cancel({ notifications: pend.notifications.map(x => ({ id: x.id })) });
     if (list.length) await L.schedule({ notifications: list });
     text("remStatus", list.length ? list.length + (list.length === 1 ? " lembrete ativo." : " lembretes ativos.") : "Nenhum lembrete ligado.");
@@ -2974,7 +2974,7 @@ Object.assign(actions, {
     }
     const L = lnPlugin(); if (!L) return;
     if (!await lnEnsurePermission()) return notify("Permita as notificações para receber os lembretes.");
-    await L.schedule({ notifications: [{ id: 999, title: "FITCORE", body: "Tudo certo! É assim que seus lembretes vão aparecer. 💪", schedule: { at: new Date(Date.now() + 4000), allowWhileIdle: true }, smallIcon: "ic_stat_fitcore", iconColor: "#B9F83E", extra: { page: "painel" } }] });
+    await L.schedule({ notifications: [{ id: 999, title: "Kaizly", body: "Tudo certo! É assim que seus lembretes vão aparecer. 💪", schedule: { at: new Date(Date.now() + 4000), allowWhileIdle: true }, smallIcon: "ic_stat_kaizly", iconColor: "#8B5CF6", extra: { page: "painel" } }] });
     notify("A notificação de teste chega em 4 segundos.");
   }
 });
@@ -3008,7 +3008,7 @@ async function renderChallenges() {
   if (!$("chGroups")) return;
   const ok = chOk();
   $("chActions").classList.toggle("hidden", !ok);
-  if (!ok) { text("chMsg", inClaudeViewer || !sb ? "Os desafios funcionam no app FITCORE (Android, iPhone ou navegador), com sua conta." : "Entre na sua conta em Configurações para participar dos desafios com seus amigos."); $("chGroups").replaceChildren(); return; }
+  if (!ok) { text("chMsg", inClaudeViewer || !sb ? "Os desafios funcionam no app Kaizly (Android, iPhone ou navegador), com sua conta." : "Entre na sua conta em Configurações para participar dos desafios com seus amigos."); $("chGroups").replaceChildren(); return; }
   text("chMsg", "A pontuação zera toda segunda-feira. Só os pontos e o apelido aparecem para o grupo: suas refeições, pesos e medidas continuam só seus.");
   await chPush();
   let groups = [], members = [], scores = [];
@@ -3045,7 +3045,7 @@ async function renderChallenges() {
   });
 }
 async function chInvite(g) {
-  const msg = "Bora competir no FITCORE? Entre no meu grupo \"" + g.name + "\" com o código " + g.code + ".\nBaixe o app: https://fitcoreoficial.com.br/baixar/\nDepois vá em Metas → Desafios → Entrar com código.";
+  const msg = "Bora competir no Kaizly? Entre no meu grupo \"" + g.name + "\" com o código " + g.code + ".\nBaixe o app: https://kaizly.com.br/baixar/\nDepois vá em Metas → Desafios → Entrar com código.";
   try { if (navigator.share) { await navigator.share({ text: msg }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(msg); notify("Convite copiado! Cole no WhatsApp para seus amigos."); } catch { notify("Código do grupo: " + g.code); }
 }
@@ -3177,7 +3177,7 @@ async function webScan() {
   } catch (e) {
     const n = e && e.name;
     let msg = "Não deu para abrir a câmera. Toque em \"Digitar o código\" ou tente de novo.";
-    if (n === "NotAllowedError" || n === "SecurityError") msg = isIOSDev() ? "A câmera está bloqueada. No iPhone: Ajustes → Safari (ou FITCORE) → Câmera → Permitir. Depois toque de novo no leitor." : (capNative ? "A câmera está bloqueada. Vá em Configurações do Android → Apps → FITCORE → Permissões → Câmera → Permitir." : "A câmera está bloqueada. Toque no cadeado ao lado do endereço do site e permita a câmera.");
+    if (n === "NotAllowedError" || n === "SecurityError") msg = isIOSDev() ? "A câmera está bloqueada. No iPhone: Ajustes → Safari (ou Kaizly) → Câmera → Permitir. Depois toque de novo no leitor." : (capNative ? "A câmera está bloqueada. Vá em Configurações do Android → Apps → Kaizly → Permissões → Câmera → Permitir." : "A câmera está bloqueada. Toque no cadeado ao lado do endereço do site e permita a câmera.");
     else if (n === "NotFoundError" || n === "OverconstrainedError") msg = "Não encontramos uma câmera neste aparelho. Digite o código de barras.";
     else if (n === "NotReadableError") msg = "A câmera está sendo usada por outro app. Feche o outro app e tente de novo.";
     else if (!n) msg = "Não deu para carregar o leitor. Verifique a internet ou digite o código.";
@@ -3563,13 +3563,13 @@ main{padding-top:calc(28px + var(--sat))}
   document.getElementById("installClose").onclick = close;
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if (ios) {
-    txt.innerHTML = "<b>Instale o FITCORE no iPhone:</b> toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>.";
+    txt.innerHTML = "<b>Instale o Kaizly no iPhone:</b> toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>.";
     setTimeout(function () { bar.classList.remove("hidden"); }, 2500);
   }
   var deferred = null;
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault(); deferred = e;
-    txt.innerHTML = "<b>Instale o FITCORE</b> para abrir direto da tela inicial, mesmo sem internet.";
+    txt.innerHTML = "<b>Instale o Kaizly</b> para abrir direto da tela inicial, mesmo sem internet.";
     btn.classList.remove("hidden"); bar.classList.remove("hidden");
   });
   btn.onclick = function () { if (!deferred) return; deferred.prompt(); deferred.userChoice.finally(function () { deferred = null; close(); }); };
