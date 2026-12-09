@@ -530,7 +530,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
       <p class="muted" style="margin-top:10px">Últimas 18 semanas. Cada quadrado é um dia; mais forte, mais exercícios.</p>
     </div>
   </div>
-  <div class="heading"><h2>Treinos prontos</h2><p class="muted">Programas montados por nível. Escolha um e as fichas entram na sua lista, prontas para iniciar.</p></div>
+  <div class="heading"><h2>Treinos prontos</h2><p class="muted">Programas montados por nível, para a academia ou para treinar em casa (calistenia). Escolha um e as fichas entram na sua lista, prontas para iniciar.</p></div>
   <style>
   .progs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
   .prog{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
@@ -538,7 +538,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
   .prog h3{margin:0;font-size:18px}
   .prog ul{margin:4px 0 0 18px;color:var(--muted);font-size:14px}
   .prog .btn{margin-top:auto}
+  .prog-tags{display:flex;gap:6px;flex-wrap:wrap}
+  .prog .lv.home{color:var(--pink)}
+  .prog-need{font-size:13px}
   </style>
+  <div class="chips" id="progChips" style="margin-bottom:14px"></div>
   <div class="progs" id="progList"></div>
   <div class="heading" data-tab="Biblioteca e 1RM"><h2>Biblioteca de exercícios</h2><p class="muted">Dicas de execução para cada exercício. Toque em "Usar" para registrá-lo.</p></div>
   <div class="card">
@@ -1956,7 +1960,7 @@ const TOUR = [
   { page: "treinos", sel: "#trainingForm", up: ".card", t: "Registrar exercício", d: "Digite o exercício, as séries, as repetições e a carga. Se você já fez esse exercício, o Kaizly mostra a última vez e preenche os campos." },
   { page: "treinos", sel: "#timer", up: ".notice", t: "Cronômetro de descanso", d: "Escolha 60 s, 90 s, 2 ou 3 min entre as séries. Ele avisa com som quando o descanso acaba. É o mesmo cronômetro do modo treino em tela cheia, e se você sair desta tela ele continua aparecendo no canto, com o botão Parar." },
   { page: "treinos", sel: "#planList", up: ".card", t: "Fichas de treino", d: "Salve um treino como ficha (Treino A, B, C...). Ao tocar em 'Iniciar', os exercícios vêm com a última carga usada. Use o 'Modo tela cheia' na academia: um exercício por vez, séries marcadas e descanso automático." },
-  { page: "treinos", sel: "#progList", t: "Treinos prontos", d: "Programas para iniciante, intermediário e avançado, inclusive em casa. Um toque e as fichas entram na sua lista." },
+  { page: "treinos", sel: "#progList", t: "Treinos prontos", d: "Programas para iniciante, intermediário e avançado. Use o filtro 'Em casa' para ver calistenia, HIIT e treinos sem equipamento, com o que você precisa ter em casa. Um toque e as fichas entram na sua lista." },
   { page: "treinos", sel: "#heat", up: ".card", t: "Frequência", d: "Cada quadrado é um dia das últimas 18 semanas. Quanto mais forte, mais exercícios você registrou naquele dia." },
   { page: "treinos", sel: "#libList", up: ".card", t: "Biblioteca de exercícios", d: "74 exercícios com dicas de execução, filtrados por grupo muscular. 'Usar' leva o exercício para o formulário de registro." },
   { page: "treinos", sel: "#rmOut", up: ".card", t: "Calculadora de 1RM", d: "Informe uma carga e quantas repetições você fez: ela estima sua carga máxima e mostra quanto usar em cada porcentagem." },
@@ -2094,7 +2098,7 @@ function aiRules() {
   "Use os dados do usuário abaixo quando ajudarem e cite números concretos. Valores nutricionais do site são aproximados.\n" +
   (aiToolsOk ? "Ferramentas: você pode registrar água, alimentos do catálogo e exercícios, abrir páginas e mostrar o tour de ajuda. Registre SOMENTE quando o usuário pedir ou disser claramente que comeu, bebeu ou treinou; depois confirme em uma frase o que registrou. Para alimentos, use search_foods antes para achar o nome exato do catálogo; se não existir algo parecido, diga e sugira cadastrar um alimento personalizado. Se faltar a quantidade, pergunte antes de registrar (ou use uma porção comum e diga qual usou).\n" : "Você não consegue registrar nada nesta versão: explique ao usuário onde registrar no site.\n") +
   "Segurança: é orientação educativa, não diagnóstico nem prescrição. Não sugira dietas muito restritivas (abaixo de cerca de 1200 kcal para mulheres ou 1500 kcal para homens), jejuns prolongados, compensar comida com exercício extremo, laxantes, remédios para emagrecer, anabolizantes nem doses de suplementos. Se a pessoa falar de dor, lesão, sintomas, gravidez, doença, ou mostrar sinais de relação difícil com comida ou com o corpo, responda com acolhimento e recomende procurar um médico ou nutricionista. Não incentive culpa ou punição.\n" +
-  "Como o site funciona: Painel (anel de calorias, macros, água, treino, sono, sequência, gráfico de 7 dias). Calculadora (metas por Mifflin-St Jeor). Alimentação (diário com navegação por dias, busca, atalhos de gramas, estrela para favoritar refeição, copiar do dia anterior, alimentos personalizados por 100 g). Treinos (registro com preenchimento da última vez, cronômetro de descanso, fichas Treino A/B/C que se iniciam com a última carga, calendário de frequência, gráfico de carga por exercício, recordes, histórico com 'Salvar como ficha'). Hidratação (copos de 200/250/500 ml, meta). Evolução corporal (peso e medidas, gráfico com seletor). Sono (horas, qualidade, média de 7 dias). Configurações (nome, tema, backup copiar/baixar/restaurar, central de ajuda com tours). Botão 'Ajuda desta página' no topo inicia um tour da página.\n\n" +
+  "Como o site funciona: Painel (anel de calorias, macros, água, treino, sono, sequência, gráfico de 7 dias). Calculadora (metas por Mifflin-St Jeor). Alimentação (diário com navegação por dias, busca, atalhos de gramas, estrela para favoritar refeição, copiar do dia anterior, alimentos personalizados por 100 g). Treinos (registro com preenchimento da última vez, cronômetro de descanso, fichas Treino A/B/C que se iniciam com a última carga, treinos prontos para academia e em casa (calistenia iniciante/barra fixa/avançada, HIIT 20 min, glúteos em casa) com filtro Em casa, calendário de frequência, gráfico de carga por exercício, recordes, histórico com 'Salvar como ficha'). Hidratação (copos de 200/250/500 ml, meta). Evolução corporal (peso e medidas, gráfico com seletor). Sono (horas, qualidade, média de 7 dias). Configurações (nome, tema, backup copiar/baixar/restaurar, central de ajuda com tours). Botão 'Ajuda desta página' no topo inicia um tour da página.\n\n" +
   "DADOS DO USUÁRIO (atualizados agora):\n" + aiContext();
 }
 function findFood(name) {
@@ -2241,6 +2245,38 @@ const EXLIB = [
   ["Kettlebell swing", "Corpo inteiro", "Kettlebell", "O movimento vem do quadril, não dos braços. Leve o kettlebell até a altura do peito."],
   ["Thruster", "Corpo inteiro", "Barra", "Agachamento frontal seguido de desenvolvimento, num movimento contínuo."],
   ["Levantamento terra romeno com halteres", "Corpo inteiro", "Halteres", "Halteres rentes às pernas, quadril para trás, coluna neutra. Suba contraindo glúteos."],
+  ["Agachamento livre sem peso", "Pernas", "Peso corporal", "Pés na largura dos ombros, braços à frente. Desça até as coxas ficarem paralelas ao chão, com o peito aberto."],
+  ["Agachamento com salto", "Pernas", "Peso corporal", "Agache e suba explodindo num salto. Aterrisse macio, com os joelhos levemente dobrados."],
+  ["Agachamento búlgaro sem peso", "Pernas", "Cadeira", "Pé de trás apoiado numa cadeira ou sofá. Desça na vertical com o peso na perna da frente."],
+  ["Agachamento pistol (com apoio)", "Pernas", "Peso corporal", "Numa perna só, a outra estendida à frente. Segure numa porta ou cadeira até ganhar equilíbrio e força."],
+  ["Subida no banco (step-up)", "Pernas", "Cadeira", "Suba num degrau ou cadeira firme empurrando com a perna de cima, sem dar impulso com a de baixo."],
+  ["Flexor nórdico (nordic curl)", "Pernas", "Peso corporal", "Ajoelhado com os pés presos (sofá ou alguém segurando). Desça o tronco reto o mais devagar que puder e apoie as mãos no fim."],
+  ["Panturrilha unilateral no degrau", "Pernas", "Peso corporal", "Ponta de um pé num degrau. Desça o calcanhar até alongar e suba o máximo, segurando na parede."],
+  ["Elevação pélvica unilateral", "Glúteos", "Peso corporal", "Costas no sofá ou no chão, uma perna no ar. Suba o quadril com a perna de apoio contraindo o glúteo."],
+  ["Coice de glúteo no chão", "Glúteos", "Peso corporal", "Em quatro apoios, leve uma perna para trás e para cima com o joelho dobrado, sem arquear a lombar."],
+  ["Abdução lateral deitado", "Glúteos", "Peso corporal", "Deitado de lado, pernas alinhadas com o corpo. Suba a perna de cima devagar, sem girar o quadril."],
+  ["Flexão inclinada (mãos elevadas)", "Peito", "Peso corporal", "Mãos num sofá, mesa ou degrau. Quanto mais alto o apoio, mais fácil. Ótima para começar."],
+  ["Flexão declinada (pés elevados)", "Peito", "Peso corporal", "Pés numa cadeira ou sofá. Foca na parte de cima do peito e nos ombros."],
+  ["Flexão diamante", "Tríceps", "Peso corporal", "Mãos juntas formando um losango embaixo do peito. Cotovelos descem rente ao corpo."],
+  ["Flexão arqueiro", "Peito", "Peso corporal", "Mãos bem afastadas. Desça para um lado, dobrando um braço e mantendo o outro estendido. Alterne os lados."],
+  ["Pike push-up", "Ombros", "Peso corporal", "Quadril alto, corpo em V invertido. Desça a cabeça entre as mãos dobrando os cotovelos e empurre de volta."],
+  ["Flexão em parada de mão na parede", "Ombros", "Peso corporal", "Pés apoiados na parede, de cabeça para baixo. Desça a cabeça até perto do chão com controle. Use uma almofada embaixo."],
+  ["Parada de mão na parede", "Ombros", "Peso corporal", "Mãos no chão a um palmo da parede, braços travados, abdômen firme. Registre os segundos em repetições."],
+  ["Barra australiana (remada invertida)", "Costas", "Barra baixa ou mesa", "Deitado embaixo de uma barra baixa ou mesa firme, corpo reto. Puxe o peito até a barra juntando as escápulas."],
+  ["Remada com toalha na porta", "Costas", "Toalha", "Toalha presa na maçaneta, porta bem fechada. Incline o corpo para trás e puxe até o peito chegar perto da porta."],
+  ["Barra fixa pegada supinada (chin-up)", "Costas", "Barra fixa", "Palmas viradas para você, mãos na largura dos ombros. Suba até o queixo passar a barra. Trabalha muito o bíceps."],
+  ["Barra fixa negativa", "Costas", "Barra fixa", "Suba pulando ou com uma cadeira e desça o mais devagar possível (3 a 5 segundos). O melhor caminho para a primeira barra."],
+  ["Suspensão na barra", "Costas", "Barra fixa", "Pendure-se com os braços estendidos e os ombros ativos. Melhora a pegada. Registre os segundos em repetições."],
+  ["Retração escapular na barra", "Costas", "Barra fixa", "Pendurado com os braços retos, puxe os ombros para baixo e para trás, sem dobrar os cotovelos."],
+  ["Muscle-up", "Corpo inteiro", "Barra fixa", "Puxada explosiva até o peito passar a barra e transição para um mergulho por cima. Domine barra e mergulho antes."],
+  ["Front lever grupado", "Costas", "Barra fixa", "Pendurado, joelhos no peito, tronco paralelo ao chão com os braços retos. Registre os segundos em repetições."],
+  ["Elevação de joelhos na barra", "Abdômen", "Barra fixa", "Pendurado, suba os joelhos até a altura do quadril sem balançar o corpo."],
+  ["Elevação de pernas na barra", "Abdômen", "Barra fixa", "Pendurado, suba as pernas estendidas até a altura do quadril ou mais, com controle."],
+  ["Hollow hold (canoa)", "Abdômen", "Peso corporal", "Deitado, lombar colada no chão, braços e pernas estendidos e elevados. Registre os segundos em repetições."],
+  ["L-sit", "Abdômen", "Paralelas", "Apoiado nas mãos (chão, cadeiras ou paralelas), pernas estendidas à frente formando um L. Registre os segundos em repetições."],
+  ["Escalador (mountain climber)", "Corpo inteiro", "Peso corporal", "Em posição de flexão, traga os joelhos ao peito alternando, em ritmo rápido. Registre os segundos em repetições."],
+  ["Polichinelo", "Cardio", "Peso corporal", "Abra pernas e braços ao mesmo tempo e volte. Registre as repetições ou os segundos."],
+  ["Joelho alto (skipping)", "Cardio", "Peso corporal", "Corrida parada subindo os joelhos até a altura do quadril. Registre os segundos em repetições."],
   ["Esteira", "Cardio", "Máquina", "Caminhada ou corrida. Registre os minutos no campo de repetições e carga 0."],
   ["Bicicleta ergométrica", "Cardio", "Máquina", "Ajuste o banco para o joelho quase estender embaixo. Registre os minutos em repetições."],
   ["Elíptico", "Cardio", "Máquina", "Postura ereta e movimento contínuo. Registre os minutos em repetições."],
@@ -2248,12 +2284,13 @@ const EXLIB = [
   ["Pular corda", "Cardio", "Acessório", "Saltos baixos na ponta dos pés, punhos girando a corda. Registre os minutos em repetições."],
   ["Remo ergômetro", "Cardio", "Máquina", "Empurre com as pernas, depois puxe com os braços. Registre os minutos em repetições."]
 ];
-const LIB_MUSCLES = ["Todos", "Peito", "Costas", "Pernas", "Glúteos", "Ombros", "Bíceps", "Tríceps", "Abdômen", "Corpo inteiro", "Cardio"];
+const HOME_EQ = ["Peso corporal", "Barra fixa", "Paralelas", "Cadeira", "Barra baixa ou mesa", "Toalha", "Acessório"];
+const LIB_MUSCLES = ["Todos", "Em casa", "Peito", "Costas", "Pernas", "Glúteos", "Ombros", "Bíceps", "Tríceps", "Abdômen", "Corpo inteiro", "Cardio"];
 let libMuscle = "Todos", libShow = 24;
 function libFind(name) { const n = norm(String(name || "").trim()); return n ? EXLIB.find(e => norm(e[0]) === n) : null; }
 function renderLib() {
   const q = norm($("libSearch").value.trim());
-  const list = EXLIB.filter(e => (libMuscle === "Todos" || e[1] === libMuscle) && (!q || norm(e[0] + " " + e[2]).includes(q)));
+  const list = EXLIB.filter(e => (libMuscle === "Todos" || e[1] === libMuscle || (libMuscle === "Em casa" && HOME_EQ.includes(e[2]))) && (!q || norm(e[0] + " " + e[2]).includes(q)));
   $("libChips").replaceChildren(...LIB_MUSCLES.map(m => { const b = el("button", "chip" + (m === libMuscle ? " on" : ""), m); b.dataset.lib = m; b.setAttribute("aria-pressed", m === libMuscle); return b; }));
   const c = $("libList"); c.replaceChildren();
   list.slice(0, libShow).forEach(e => {
@@ -3278,8 +3315,22 @@ const PROGRAMS = [
   { name: "Corpo inteiro para iniciantes", level: "Iniciante", freq: "3x por semana, alternando A e B", desc: "Para quem está começando ou voltando: exercícios básicos, cargas leves e foco na técnica.", plans: [
     { name: "Iniciante A", items: [["Agachamento goblet", "Pernas", 3, 12], ["Supino reto com halteres", "Peito", 3, 12], ["Puxada frontal (pulldown)", "Costas", 3, 12], ["Desenvolvimento com halteres", "Ombros", 3, 12], ["Prancha", "Abdômen", 3, 30]] },
     { name: "Iniciante B", items: [["Leg press 45°", "Pernas", 3, 12], ["Remada baixa no cabo", "Costas", 3, 12], ["Flexão de braço", "Peito", 3, 10], ["Elevação pélvica (hip thrust)", "Glúteos", 3, 12], ["Rosca alternada", "Bíceps", 2, 12], ["Tríceps pulley (corda)", "Tríceps", 2, 12]] }] },
-  { name: "Em casa, sem equipamento", level: "Iniciante", freq: "3x por semana", desc: "Só com o peso do corpo, para treinar em qualquer lugar.", plans: [
+  { name: "Em casa, sem equipamento", level: "Iniciante", home: true, need: "Nada, só o seu corpo e uma cadeira", freq: "3x por semana", desc: "Só com o peso do corpo, para treinar em qualquer lugar.", plans: [
     { name: "Casa · Corpo inteiro", items: [["Ponte de glúteo", "Glúteos", 3, 15], ["Flexão de braço", "Peito", 3, 10], ["Afundo (passada)", "Pernas", 3, 10], ["Mergulho no banco", "Tríceps", 3, 10], ["Abdominal supra", "Abdômen", 3, 15], ["Prancha", "Abdômen", 3, 30], ["Burpee", "Corpo inteiro", 3, 8]] }] },
+  { name: "Calistenia para iniciantes", level: "Iniciante", home: true, need: "Uma mesa firme e uma toalha", freq: "3x por semana, alternando A e B", desc: "A base da calistenia: versões mais fáceis de flexão e remada para ganhar força e técnica antes de ir para a barra fixa.", plans: [
+    { name: "Calistenia A", items: [["Agachamento livre sem peso", "Pernas", 3, 15], ["Flexão inclinada (mãos elevadas)", "Peito", 3, 10], ["Barra australiana (remada invertida)", "Costas", 3, 8], ["Ponte de glúteo", "Glúteos", 3, 15], ["Prancha", "Abdômen", 3, 30], ["Hollow hold (canoa)", "Abdômen", 3, 20]] },
+    { name: "Calistenia B", items: [["Subida no banco (step-up)", "Pernas", 3, 10], ["Flexão de braço", "Peito", 3, 8], ["Remada com toalha na porta", "Costas", 3, 12], ["Pike push-up", "Ombros", 3, 8], ["Elevação de pernas (infra)", "Abdômen", 3, 12], ["Prancha lateral", "Abdômen", 2, 20]] }] },
+  { name: "Calistenia com barra fixa", level: "Intermediário", home: true, need: "Barra fixa de porta e duas cadeiras (ou paralelas)", freq: "3 a 6x por semana (Empurrar, Puxar, Pernas)", desc: "Divisão empurrar, puxar e pernas. Se ainda não faz barra fixa, troque por barra negativa até conseguir.", plans: [
+    { name: "Calistenia · Empurrar", items: [["Mergulho nas paralelas", "Peito", 4, 8], ["Flexão arqueiro", "Peito", 3, 6], ["Pike push-up", "Ombros", 3, 10], ["Flexão diamante", "Tríceps", 3, 10], ["L-sit", "Abdômen", 3, 15]] },
+    { name: "Calistenia · Puxar", items: [["Barra fixa", "Costas", 4, 6], ["Barra fixa pegada supinada (chin-up)", "Costas", 3, 8], ["Barra australiana (remada invertida)", "Costas", 3, 12], ["Retração escapular na barra", "Costas", 3, 10], ["Elevação de joelhos na barra", "Abdômen", 3, 12]] },
+    { name: "Calistenia · Pernas", items: [["Agachamento búlgaro sem peso", "Pernas", 3, 12], ["Agachamento pistol (com apoio)", "Pernas", 3, 6], ["Flexor nórdico (nordic curl)", "Pernas", 3, 5], ["Elevação pélvica unilateral", "Glúteos", 3, 12], ["Panturrilha unilateral no degrau", "Pernas", 3, 15], ["Hollow hold (canoa)", "Abdômen", 3, 30]] }] },
+  { name: "Calistenia avançada", level: "Avançado", home: true, need: "Barra fixa e paralelas", freq: "4x por semana, alternando A e B", desc: "Força e habilidades: muscle-up, parada de mão e front lever. Para quem já faz 10 barras e 15 mergulhos.", plans: [
+    { name: "Calistenia avançada A", items: [["Muscle-up", "Corpo inteiro", 5, 3], ["Flexão em parada de mão na parede", "Ombros", 4, 5], ["Front lever grupado", "Costas", 4, 10], ["Barra fixa", "Costas", 4, 10], ["Mergulho nas paralelas", "Peito", 4, 12], ["L-sit", "Abdômen", 3, 20]] },
+    { name: "Calistenia avançada B", items: [["Agachamento pistol (com apoio)", "Pernas", 4, 6], ["Flexor nórdico (nordic curl)", "Pernas", 4, 6], ["Agachamento com salto", "Pernas", 4, 10], ["Parada de mão na parede", "Ombros", 3, 30], ["Elevação de pernas na barra", "Abdômen", 4, 10], ["Hollow hold (canoa)", "Abdômen", 3, 40]] }] },
+  { name: "HIIT em casa · 20 minutos", level: "Todos os níveis", home: true, need: "Nada", freq: "2 a 4x por semana", desc: "Circuito para suar e queimar calorias: faça um exercício atrás do outro, descanse 1 minuto e repita a volta. Nos de tempo, as repetições são segundos.", plans: [
+    { name: "HIIT em casa", items: [["Polichinelo", "Cardio", 4, 30], ["Agachamento com salto", "Pernas", 4, 12], ["Escalador (mountain climber)", "Corpo inteiro", 4, 30], ["Flexão de braço", "Peito", 4, 10], ["Joelho alto (skipping)", "Cardio", 4, 30], ["Burpee", "Corpo inteiro", 4, 8]] }] },
+  { name: "Glúteos e pernas em casa", level: "Intermediário", home: true, need: "Uma cadeira ou sofá", freq: "2 a 3x por semana", desc: "Bastante volume para glúteos e pernas sem precisar de peso. Faça devagar, segurando 1 segundo na contração.", plans: [
+    { name: "Casa · Glúteos e pernas", items: [["Agachamento búlgaro sem peso", "Pernas", 4, 12], ["Elevação pélvica unilateral", "Glúteos", 4, 12], ["Agachamento livre sem peso", "Pernas", 3, 20], ["Coice de glúteo no chão", "Glúteos", 3, 15], ["Abdução lateral deitado", "Glúteos", 3, 15], ["Ponte de glúteo", "Glúteos", 3, 20]] }] },
   { name: "ABC clássico", level: "Intermediário", freq: "3 a 6x por semana (A, B, C)", desc: "Divisão por grupos musculares, a mais usada nas academias.", plans: [
     { name: "A · Peito e tríceps", items: [["Supino reto com barra", "Peito", 4, 10], ["Supino inclinado com halteres", "Peito", 3, 10], ["Crucifixo na máquina (peck deck)", "Peito", 3, 12], ["Tríceps pulley (corda)", "Tríceps", 3, 12], ["Tríceps francês", "Tríceps", 3, 12]] },
     { name: "B · Costas e bíceps", items: [["Puxada frontal (pulldown)", "Costas", 4, 10], ["Remada curvada com barra", "Costas", 3, 10], ["Remada unilateral com halter", "Costas", 3, 12], ["Rosca direta com barra", "Bíceps", 3, 10], ["Rosca martelo", "Bíceps", 3, 12]] },
@@ -3295,11 +3346,16 @@ const PROGRAMS = [
     { name: "C · Pernas", items: [["Agachamento livre", "Pernas", 5, 6], ["Leg press 45°", "Pernas", 4, 10], ["Stiff", "Pernas", 4, 8], ["Cadeira extensora", "Pernas", 3, 12], ["Mesa flexora", "Pernas", 3, 12], ["Panturrilha em pé", "Pernas", 5, 12]] },
     { name: "D · Braços e abdômen", items: [["Supino fechado", "Tríceps", 4, 8], ["Rosca direta com barra", "Bíceps", 4, 8], ["Tríceps testa", "Tríceps", 3, 10], ["Rosca Scott", "Bíceps", 3, 10], ["Tríceps pulley (corda)", "Tríceps", 3, 12], ["Rosca martelo", "Bíceps", 3, 12], ["Abdominal na polia", "Abdômen", 3, 15]] }] }
 ];
+let progPlace = "Todos";
 function renderPrograms() {
   const c = $("progList"); c.replaceChildren();
+  $("progChips").replaceChildren(...["Todos", "Academia", "Em casa"].map(m => { const b = el("button", "chip" + (m === progPlace ? " on" : ""), m); b.setAttribute("aria-pressed", m === progPlace); b.onclick = () => { progPlace = m; renderPrograms(); }; return b; }));
   PROGRAMS.forEach((pg, i) => {
+    if (progPlace === "Em casa" && !pg.home || progPlace === "Academia" && pg.home) return;
     const d = el("div", "prog"), have = pg.plans.every(pl => plans.some(x => x.name === pl.name));
-    d.append(el("span", "lv", pg.level), el("h3", null, pg.name), el("div", "muted", pg.freq), el("p", "muted", pg.desc));
+    const tags = el("div", "prog-tags"); tags.append(el("span", "lv", pg.level)); if (pg.home) tags.append(el("span", "lv home", "Em casa"));
+    d.append(tags, el("h3", null, pg.name), el("div", "muted", pg.freq), el("p", "muted", pg.desc));
+    if (pg.need) d.append(el("div", "muted prog-need", "Precisa de: " + pg.need));
     const ul = el("ul"); pg.plans.forEach(pl => ul.append(el("li", null, pl.name + " · " + pl.items.length + " exercícios"))); d.append(ul);
     const b = el("button", "btn" + (have ? " secondary" : ""), have ? "Já está nas suas fichas" : "Usar este programa"); b.dataset.prog = i; if (have) b.disabled = true; d.append(b);
     c.append(d);
