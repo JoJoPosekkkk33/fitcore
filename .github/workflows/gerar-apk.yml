@@ -70,6 +70,21 @@ jobs:
           if 'android.permission.CAMERA' not in s:
               s = s.replace('<application', '<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n\n    <application', 1)
               open(p, 'w').write(s)
+          # Passos: o app só lê passos. Remove as outras permissões de saúde que a biblioteca declara.
+          s = open(p).read()
+          if 'xmlns:tools' not in s:
+              s = s.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
+          kinds = ['STEPS','DISTANCE','HEART_RATE','WEIGHT','HEIGHT','TOTAL_CALORIES_BURNED','SLEEP','BLOOD_PRESSURE','BLOOD_GLUCOSE','BODY_FAT','BASAL_METABOLIC_RATE','SPEED','OXYGEN_SATURATION','BODY_TEMPERATURE','EXERCISE','ACTIVE_CALORIES_BURNED']
+          rm = ['android.permission.health.WRITE_' + k for k in kinds] + ['android.permission.health.READ_' + k for k in kinds if k != 'STEPS']
+          rm += ['android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND', 'android.permission.health.READ_HEALTH_DATA_HISTORY', 'android.permission.ACTIVITY_RECOGNITION', 'com.google.android.gms.permission.ACTIVITY_RECOGNITION', 'android.permission.FOREGROUND_SERVICE_HEALTH', 'android.permission.HIGH_SAMPLING_RATE_SENSORS']
+          import re
+          for x in rm:
+              s = re.sub(r'\s*<uses-permission[^>]*android:name="' + re.escape(x) + r'"[^>]*/>', '', s)
+          lines = ''.join('    <uses-permission android:name="%s" tools:node="remove" />\n' % x for x in rm)
+          s = s.replace('<application', lines + '\n    <application', 1)
+          if 'android.permission.health.READ_STEPS' not in s:
+              s = s.replace('<application', '<uses-permission android:name="android.permission.health.READ_STEPS" />\n    <application', 1)
+          open(p, 'w').write(s)
           print('manifest ok')
           PY
 
