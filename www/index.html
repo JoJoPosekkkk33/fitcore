@@ -569,7 +569,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
   <div class="heading" data-tab="Cardio"><h2>Cardio</h2><p class="muted">Caminhada, corrida, bike e outros. As calorias são uma estimativa pelo seu peso e pela intensidade da atividade.</p></div>
   <div class="grid grid-2">
     <div class="card">
-      <h3>Cronômetro</h3>
+      <h3>Cronômetro do cardio</h3>
+      <p class="muted" style="margin:2px 0 0">Conta o tempo da caminhada, corrida ou bike. Para o descanso entre séries, use o cronômetro de descanso na aba Registrar.</p>
       <div class="stopwatch" id="swTime">00:00:00</div>
       <div class="actions" style="margin-top:4px"><button class="btn" id="swToggle" data-act="swToggle">Iniciar</button><button class="btn secondary" data-act="swReset">Zerar</button></div>
       <div class="grid grid-2" style="gap:0 14px;margin-top:6px">
@@ -922,7 +923,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 </main>
 
 <style>
-.overlay{position:fixed;inset:0;background:#000b;backdrop-filter:blur(8px);z-index:100;display:flex;align-items:center;justify-content:center;padding:18px}
+.overlay{position:fixed;inset:0;background:#000b;backdrop-filter:blur(8px);z-index:100;}
+#modal{z-index:300}
+.overlay{display:flex;align-items:center;justify-content:center;padding:18px}
 .dialog{width:100%;max-width:520px;max-height:92dvh;overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:32px;text-align:center;box-shadow:0 25px 100px #0008}
 .dialog h2{font:italic 800 30px/1.1 'Barlow Condensed',sans-serif;margin-bottom:10px}
 .dialog p{color:var(--muted);margin-bottom:16px}
@@ -998,6 +1001,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
   </div>
 </div>
 
+<div id="restPill" class="hidden" role="status" aria-live="off"><svg class="ic"><use href="#i-timer"/></svg><span>Descanso</span><b id="restPillT">00:00</b><button type="button" data-act="stopTimer" aria-label="Parar o descanso">Parar</button></div>
+<style>
+#restPill{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:110;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);border-radius:99px;padding:8px 8px 8px 16px;box-shadow:0 12px 40px #0008;font-weight:600}
+#restPill.hidden{display:none}
+#restPill b{font:800 22px/1 Poppins,Inter,sans-serif;font-variant-numeric:tabular-nums;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#restPill button{border:0;border-radius:99px;background:var(--surface);color:var(--text);font-weight:700;padding:8px 14px;cursor:pointer}
+@media (min-width:901px){#restPill{bottom:24px}}
+</style>
 <div class="overlay hidden" id="modal">
   <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="modalText">
     <h2>Tem certeza?</h2>
@@ -1647,17 +1658,24 @@ $("exChart").onchange = drawLoad;
 
 // cronômetro
 let tEnd = 0, tInt = null, audio = null;
+// Um só cronômetro de descanso: o do card "Treino de hoje", o do modo treino e o aviso flutuante mostram o mesmo tempo.
+function restPref() { const v = +localStorage.getItem(P + "restSec"); return [60, 90, 120, 180].includes(v) ? v : 90; }
+function setRestPref(v) { try { localStorage.setItem(P + "restSec", String(v)); } catch {} if ($("gymRestSel")) $("gymRestSel").value = String(v); }
 function tick() {
-  const left = Math.max(0, Math.ceil((tEnd - Date.now()) / 1000));
-  text("timer", pad(Math.floor(left / 60)) + ":" + pad(left % 60));
-  $("timer").classList.toggle("run", left > 0);
-  if (left === 0) { clearInterval(tInt); tInt = null; beep(); notify("Descanso concluído! Bora para a próxima série."); }
+  const left = Math.max(0, Math.ceil((tEnd - Date.now()) / 1000)), mmss = pad(Math.floor(left / 60)) + ":" + pad(left % 60);
+  text("timer", mmss); $("timer").classList.toggle("run", left > 0);
+  text("restPillT", mmss); $("restPill").classList.toggle("hidden", !(left > 0 && !gym));
+  if (gym && gymResting) text("gymRestT", mmss);
+  if (left === 0) {
+    clearInterval(tInt); tInt = null; tEnd = 0;
+    if (gym && gymResting) endGymRest(true); else { beep(); notify("Descanso concluído! Bora para a próxima série."); }
+  }
 }
 function startTimer(sec) {
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); } catch {}
   tEnd = Date.now() + sec * 1000; clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
 }
-function stopTimer() { clearInterval(tInt); tInt = null; tEnd = 0; text("timer", "00:00"); $("timer").classList.remove("run"); }
+function stopTimer() { clearInterval(tInt); tInt = null; tEnd = 0; text("timer", "00:00"); $("timer").classList.remove("run"); $("restPill").classList.add("hidden"); }
 function beep() {
   try { if (!audio) return; [0, .25, .5].forEach(t => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.15, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t + .2); o.connect(g).connect(audio.destination); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .2); }); } catch {}
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {}
@@ -1854,7 +1872,7 @@ document.addEventListener("click", e => {
   else if (t.dataset.act && actions[t.dataset.act]) actions[t.dataset.act]();
   else if (t.dataset.water) addWater(+t.dataset.water);
   else if (t.dataset.grams) { $("grams").value = t.dataset.grams; previewFood(); }
-  else if (t.dataset.rest) startTimer(+t.dataset.rest);
+  else if (t.dataset.rest) { setRestPref(+t.dataset.rest); startTimer(+t.dataset.rest); }
   else if (t.dataset.themeSet) setTheme(t.dataset.themeSet);
   else if (t.dataset.tour) startTour(TOUR.filter(x => x.page === t.dataset.tour));
   else if (t.dataset.ask) aiSend(t.dataset.ask);
@@ -1906,7 +1924,7 @@ const TOUR = [
   { page: "cardapio", sel: "#planDays", t: "Cardápio da semana", d: "Escolha o dia da semana e monte as refeições. 'Registrar este dia no diário de hoje' lança tudo de uma vez no diário." },
   { page: "cardapio", sel: "#shopList", up: ".card", t: "Lista de compras", d: "Soma automaticamente tudo o que está no cardápio. Marque o que já comprou ou copie a lista para mandar no WhatsApp." },
   { page: "treinos", sel: "#trainingForm", up: ".card", t: "Registrar exercício", d: "Digite o exercício, as séries, as repetições e a carga. Se você já fez esse exercício, o Kaizly mostra a última vez e preenche os campos." },
-  { page: "treinos", sel: "#timer", up: ".notice", t: "Cronômetro de descanso", d: "Escolha 60 s, 90 s, 2 ou 3 min entre as séries. Ele avisa com som e vibração quando o descanso acaba." },
+  { page: "treinos", sel: "#timer", up: ".notice", t: "Cronômetro de descanso", d: "Escolha 60 s, 90 s, 2 ou 3 min entre as séries. Ele avisa com som quando o descanso acaba. É o mesmo cronômetro do modo treino em tela cheia, e se você sair desta tela ele continua aparecendo no canto, com o botão Parar." },
   { page: "treinos", sel: "#planList", up: ".card", t: "Fichas de treino", d: "Salve um treino como ficha (Treino A, B, C...). Ao tocar em 'Iniciar', os exercícios vêm com a última carga usada. Use o 'Modo tela cheia' na academia: um exercício por vez, séries marcadas e descanso automático." },
   { page: "treinos", sel: "#progList", t: "Treinos prontos", d: "Programas para iniciante, intermediário e avançado, inclusive em casa. Um toque e as fichas entram na sua lista." },
   { page: "treinos", sel: "#heat", up: ".card", t: "Frequência", d: "Cada quadrado é um dia das últimas 18 semanas. Quanto mais forte, mais exercícios você registrou naquele dia." },
@@ -2241,14 +2259,15 @@ function renderRM() {
 $("rmLoad").oninput = renderRM; $("rmReps").oninput = renderRM;
 
 // ============ MODO TREINO (TELA CHEIA) ============
-let gym = null, gymInt = null, gymRestEnd = 0, gymResting = false, wakeLock = null;
+let gym = null, gymResting = false, wakeLock = null;
 function lastOf(name) { const n = norm(name); return [...workouts].reverse().find(w => norm(w.exercise) === n); }
 function openGym() {
   if (!session) return;
   const rows = [...$("sessionRows").children];
   const list = session.rows.map((r, i) => { const row = rows[i]; return { exercise: r.exercise, muscle: r.muscle, sets: Math.max(1, +row.querySelector(".s-sets").value || r.sets), reps: Math.max(1, +row.querySelector(".s-reps").value || r.reps), load: Math.max(0, +row.querySelector(".s-load").value || 0), use: row.querySelector(".s-done").checked, done: 0 }; }).filter(r => r.use);
   if (!list.length) return notify("Marque ao menos um exercício.");
-  gym = { i: 0, rows: list }; gymResting = false;
+  gym = { i: 0, rows: list }; gymResting = false; $("gymRestSel").value = String(restPref());
+  if (tInt) stopTimer();
   $("gym").classList.remove("hidden"); document.body.style.overflow = "hidden";
   try { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); p && p.catch(() => {}); } catch {}
   try { navigator.wakeLock && navigator.wakeLock.request("screen").then(l => { wakeLock = l; }).catch(() => {}); } catch {}
@@ -2274,22 +2293,17 @@ function gymSet() {
   const r = gym.rows[gym.i];
   r.reps = Math.max(1, Math.round(+$("gymReps").value || r.reps)); r.load = Math.max(0, +$("gymLoad").value || 0); r.done++;
   if (gym.rows.every(x => x.done >= x.sets)) { renderGym(); gymFinish(true); return; }
-  gymRestEnd = Date.now() + (+$("gymRestSel").value) * 1000; gymResting = true;
-  clearInterval(gymInt); renderGym(); gymTick(); gymInt = setInterval(gymTick, 250);
-}
-function gymTick() {
-  const left = Math.max(0, Math.ceil((gymRestEnd - Date.now()) / 1000));
-  text("gymRestT", pad(Math.floor(left / 60)) + ":" + pad(left % 60));
-  if (left === 0) endGymRest(true);
+  gymResting = true; renderGym(); startTimer(+$("gymRestSel").value || restPref());
 }
 function endGymRest(sound) {
-  clearInterval(gymInt); gymInt = null; gymResting = false; if (sound) beep();
+  if (tInt) { clearInterval(tInt); tInt = null; tEnd = 0; text("timer", "00:00"); $("timer").classList.remove("run"); }
+  gymResting = false; if (sound) beep();
   const r = gym.rows[gym.i]; if (r.done >= r.sets && gym.i < gym.rows.length - 1) gym.i++;
   renderGym();
 }
-function gymMove(n) { const i = gym.i + n; if (i < 0 || i >= gym.rows.length) return; clearInterval(gymInt); gymResting = false; gym.i = i; renderGym(); }
+function gymMove(n) { const i = gym.i + n; if (i < 0 || i >= gym.rows.length) return; if (gymResting) stopTimer(); gymResting = false; gym.i = i; renderGym(); }
 function closeGym() {
-  clearInterval(gymInt); gymInt = null; gym = null; gymResting = false;
+  if (gymResting) stopTimer(); gym = null; gymResting = false;
   $("gym").classList.add("hidden"); document.body.style.overflow = "";
   try { document.fullscreenElement && document.exitFullscreen().catch(() => {}); } catch {}
   try { wakeLock && wakeLock.release(); } catch {} wakeLock = null;
@@ -2297,13 +2311,14 @@ function closeGym() {
 async function gymFinish(complete) {
   const doneRows = gym.rows.filter(r => r.done > 0);
   if (!doneRows.length) { if (await ask("Sair do modo treino sem salvar nada?", "Sair")) closeGym(); return; }
-  if (!complete && !await ask("Salvar os " + doneRows.length + " exercícios feitos e encerrar o treino?", "Salvar e encerrar")) return;
+  if (!complete && !await ask(doneRows.length === 1 ? "Salvar o exercício feito e encerrar o treino?" : "Salvar os " + doneRows.length + " exercícios feitos e encerrar o treino?", "Salvar e encerrar")) return;
   let rec = 0;
   doneRows.forEach(r => { const b = bestLoad(r.exercise); if (b != null && r.load > b) rec++; workouts.push({ id: uid(), date: today(), muscle: r.muscle, exercise: r.exercise, sets: r.done, reps: r.reps, load: r.load }); });
   save("workouts", workouts); session = null; renderSession(); closeGym(); renderAll();
-  notify((complete ? "Treino completo! " : "Treino salvo! ") + doneRows.length + " exercícios" + (rec ? " · " + rec + (rec === 1 ? " recorde" : " recordes") : "") + ".");
+  notify((complete ? "Treino completo! " : "Treino salvo! ") + doneRows.length + (doneRows.length === 1 ? " exercício" : " exercícios") + (rec ? " · " + rec + (rec === 1 ? " recorde" : " recordes") : "") + ".");
 }
-Object.assign(actions, { gymOpen: openGym, gymSet, gymExit: () => gymFinish(false), gymNext: () => gymMove(1), gymPrev: () => gymMove(-1), gymRestSkip: () => endGymRest(false), gymRestAdd: () => { gymRestEnd += 15000; gymTick(); } });
+Object.assign(actions, { gymOpen: openGym, gymSet, gymExit: () => gymFinish(false), gymNext: () => gymMove(1), gymPrev: () => gymMove(-1), gymRestSkip: () => endGymRest(false), gymRestAdd: () => { if (tEnd) { tEnd += 15000; tick(); } } });
+$("gymRestSel").onchange = e => setRestPref(+e.target.value);
 
 // ============ RESUMO SEMANAL DE MACROS ============
 function renderWeekTable() {
