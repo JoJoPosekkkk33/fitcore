@@ -37,6 +37,21 @@ jobs:
       - name: Ícones, cores e tela de abertura
         run: cp -r android-res/* android/app/src/main/res/
 
+      - name: Passos (Health Connect)
+        run: |
+          sed -i -E 's/minSdkVersion = [0-9]+/minSdkVersion = 26/' android/variables.gradle
+          grep -n "SdkVersion" android/variables.gradle
+          cat > android/healthfitness.config.json <<'JSON'
+          {
+            "permissions": { "STEPS": "Read" },
+            "disableBackgroundJobs": true,
+            "disableReadHealthDataHistory": true,
+            "privacyPolicyUrl": "https://kaizly.com.br/privacidade.html",
+            "backgroundNotificationTitle": "Kaizly",
+            "backgroundNotificationDescription": "Lendo seus passos."
+          }
+          JSON
+
       - name: Copiar o app para o projeto Android
         run: |
           rm -rf www/baixar

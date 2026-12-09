@@ -54,6 +54,7 @@ button{cursor:pointer}
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/></symbol>
 <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8"/></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M8 12l2-4 4 1 2 3 3 1M10 8l-2 5"/></symbol>
 <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
 </svg>
 
@@ -259,6 +260,18 @@ main{margin-left:240px;padding:28px clamp(16px,3vw,40px);max-width:1440px}
     </div>
   </div>
 
+  <div class="card" id="walkCard" style="margin-top:16px">
+    <div class="card-head"><div class="stat-label" style="margin:0"><svg class="ic green"><use href="#i-walk"/></svg>Passos de hoje</div><span class="muted" id="walkSrc" style="font-size:13px"></span></div>
+    <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><div class="value green" id="walkVal">0</div><span class="muted" id="walkGoalTxt"></span></div>
+    <div class="bar"><div id="walkBar"></div></div>
+    <p class="muted" id="walkSub" style="font-size:13px"></p>
+    <div class="actions" id="walkActs" style="margin-top:8px"></div>
+    <details style="margin-top:12px"><summary class="muted" style="cursor:pointer">Últimos 7 dias e meta</summary>
+      <div class="week" id="walkWeek" style="margin-top:10px"></div>
+      <div class="stat-label" style="margin-top:12px">Meta diária</div>
+      <div class="chips" id="walkGoals"></div>
+    </details>
+  </div>
   <div class="card" style="margin-top:16px">
     <div class="card-head"><h3>Calorias nos últimos 7 dias</h3><span class="muted">a linha marca sua meta</span></div>
     <div class="week" id="week"></div>
@@ -396,6 +409,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 .day-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:18px;font-weight:700;text-transform:capitalize}
 .day-head span:last-child{color:var(--muted);font-weight:600;text-transform:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .srow{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px 92px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}
+.srow .sprog{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--text);background:color-mix(in srgb,var(--lime) 12%,transparent);border-radius:10px;padding:8px 10px}
 .srow.shead{color:var(--muted);font-size:13px;border:0;padding-bottom:0}
 .scheck{display:flex;align-items:center;gap:10px;margin:0;color:var(--text);font-size:15px;font-weight:600}
 .scheck input{width:20px;height:20px;min-height:0;accent-color:#8b5cf6;flex:none}
@@ -414,6 +428,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 .gym-sets{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
 .gdot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--border);font-weight:800;color:var(--muted)}
 .gdot.on{background:var(--lime);border-color:var(--lime);color:#fff}
+.gym-hold{text-align:center;width:100%;margin:4px 0 10px}
+.gym-hold b{display:block;font:800 clamp(64px,16vw,104px)/1 'Barlow Condensed',sans-serif;color:var(--pink);font-variant-numeric:tabular-nums}
+.gym-hold.go b{color:var(--green)}
+.gym-hold .btn{min-width:200px}
+.gym-prog{background:color-mix(in srgb,var(--lime) 14%,var(--surface));border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:14px;text-align:left;width:100%;margin:6px 0;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .gym-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:100%;margin:8px 0 16px}
 .stepper{display:flex;align-items:center;gap:6px}
 .stepper button{width:56px;height:60px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-size:28px;flex:none}
@@ -1077,8 +1096,10 @@ html,body,*,*::before,*::after{-webkit-tap-highlight-color:rgba(0,0,0,0)!importa
       <div class="actions" style="justify-content:center"><button class="btn secondary" data-act="gymRestAdd">+15 s</button><button class="btn" data-act="gymRestSkip">Pular descanso</button></div>
     </div>
     <div id="gymWork" style="width:100%">
+      <div class="gym-prog hidden" id="gymProg"><span id="gymProgTxt"></span><button class="btn small" id="gymProgBtn" data-act="gymProgApply">Aplicar</button></div>
+      <div class="gym-hold hidden" id="gymHold"><b id="gymHoldT">00:30</b><div class="muted" id="gymHoldTxt">Toque em iniciar: 3 segundos para se preparar.</div><button class="btn" id="gymHoldBtn" data-act="gymHold" style="margin-top:12px">Iniciar cronômetro</button></div>
       <div class="gym-inputs">
-        <div><label for="gymReps">Repetições</label><div class="stepper"><button data-gstep="reps:-1" aria-label="Menos uma repetição">−</button><input id="gymReps" type="number" min="1" max="100"><button data-gstep="reps:1" aria-label="Mais uma repetição">+</button></div></div>
+        <div><label for="gymReps" id="gymRepsLbl">Repetições</label><div class="stepper"><button data-gstep="reps:-1" aria-label="Menos uma repetição">−</button><input id="gymReps" type="number" min="1" max="1000"><button data-gstep="reps:1" aria-label="Mais uma repetição">+</button></div></div>
         <div><label for="gymLoad">Carga (kg)</label><div class="stepper"><button data-gstep="load:-2.5" aria-label="Menos 2,5 kg">−</button><input id="gymLoad" type="number" min="0" max="1000" step="0.5"><button data-gstep="load:2.5" aria-label="Mais 2,5 kg">+</button></div></div>
       </div>
       <button class="btn full gym-done" id="gymSetBtn" data-act="gymSet">Série concluída</button>
@@ -1153,6 +1174,7 @@ const arr = x => Array.isArray(x) ? x : [];
 const obj = (x, f) => x && typeof x === "object" && !Array.isArray(x) ? x : f;
 
 // ============ ESTADO ============
+let walk = {}, walkGoal = 8000;
 let user, profile, foods, workouts, waters, waterTarget, progress, sleeps, customFoods, plans, favMeals, goals, badges, mealPlan, shopChecked, waterLog, cups, cardio, barcodes, viewDate = dayKey(0), session = null;
 const esc = v => String(v).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 function shiftDay(k, n) { const d = parseDay(k); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -1176,6 +1198,8 @@ function load() {
   cups = arr(read("cups", [200, 250, 500])).map(Number).filter(n => n >= 50 && n <= 2000);
   cardio = arr(read("cardio", [])).filter(c => c && c.date);
   barcodes = obj(read("barcodes", null), {});
+  walk = obj(read("walk", null), {});
+  walkGoal = Number(read("walkGoal", 8000)) || 8000;
 }
 load();
 
@@ -1525,7 +1549,87 @@ function renderDashboard() {
   text("dWaterSub", waterPace());
   const s = streak(); text("dStreak", s + (s === 1 ? " dia" : " dias"));
   weekRows("week", d => { const v = sumDay(d).calories; return v || (d === today() ? 0 : null); }, profile && profile.calories, "kcal");
+  renderWalk();
 }
+
+// ============ PASSOS (Health Connect no APK, manual no site) ============
+const hfPlug = () => (capNative && window.Capacitor.Plugins && window.Capacitor.Plugins.HealthFitness) || null;
+const walkOn = () => { try { return localStorage.getItem(P + "walkOn") === "1"; } catch { return false; } };
+let walkBusy = false, walkMsg = "";
+function walkStats(n) {
+  const stride = profile && +profile.height > 0 ? +profile.height * 0.415 / 100 : 0.75, kg = profile && +profile.weight > 0 ? +profile.weight : 70;
+  return { km: n * stride / 1000, kcal: n * 0.04 * kg / 70 };
+}
+function renderWalk() {
+  if (!$("walkCard")) return;
+  const n = +walk[today()] || 0, st = walkStats(n), H = hfPlug(), on = H && walkOn();
+  text("walkVal", fmt(n, 0)); text("walkGoalTxt", "de " + fmt(walkGoal, 0) + " passos"); bar("walkBar", n / walkGoal * 100);
+  text("walkSub", walkMsg || (n ? "≈ " + fmt(st.km, 1) + " km · ≈ " + fmt(st.kcal, 0) + " kcal gastas caminhando" + (n >= walkGoal ? " · meta batida! 🎉" : " · faltam " + fmt(walkGoal - n, 0)) : (on ? "Nenhum passo registrado hoje ainda." : H ? "Conecte ao Health Connect e seus passos entram sozinhos." : "Anote seus passos do dia, ou use o app Android para contar sozinho.")));
+  text("walkSrc", on ? "Health Connect" : "");
+  const a = $("walkActs"); a.replaceChildren();
+  if (H) {
+    const b = el("button", "btn small" + (on ? " secondary" : ""), walkBusy ? "Atualizando…" : on ? "Atualizar" : "Conectar ao Health Connect"); b.disabled = walkBusy;
+    b.onclick = () => on ? walkSync(true) : walkConnect(); a.append(b);
+    if (on) { const o = el("button", "btn small secondary", "Abrir Health Connect"); o.onclick = () => { try { H.openHealthConnect(); } catch {} }; a.append(o); }
+  } else {
+    const inp = el("input"); inp.type = "number"; inp.min = 0; inp.max = 100000; inp.placeholder = "Passos de hoje"; inp.id = "walkIn"; inp.style.maxWidth = "180px"; inp.setAttribute("aria-label", "Passos de hoje"); if (n) inp.value = n;
+    const b = el("button", "btn small", "Salvar"); b.onclick = () => { const v = Math.round(+inp.value); if (!(v >= 0 && v <= 100000)) return notify("Digite um número de passos válido."); walk[today()] = v; save("walk", walk); renderWalk(); notify("Passos salvos!"); };
+    inp.onkeydown = e => { if (e.key === "Enter") b.click(); };
+    a.append(inp, b);
+  }
+  weekRows("walkWeek", d => walk[d] != null ? +walk[d] : (d === today() ? 0 : null), walkGoal, "passos");
+  $("walkGoals").replaceChildren(...[5000, 6000, 8000, 10000, 12000, 15000].map(g => { const c = el("button", "chip" + (g === walkGoal ? " on" : ""), fmt(g, 0)); c.setAttribute("aria-pressed", g === walkGoal); c.onclick = () => { walkGoal = g; save("walkGoal", g); renderWalk(); }; return c; }));
+}
+const HF_OFF = JSON.stringify({ IsActive: false, AccessType: "READ" });
+async function walkConnect() {
+  const H = hfPlug(); if (!H) return;
+  try {
+    await H.requestHealthPermissions({ customPermissions: JSON.stringify([{ Variable: "STEPS", AccessType: "READ" }]), allVariables: HF_OFF, fitnessVariables: HF_OFF, healthVariables: HF_OFF, profileVariables: HF_OFF, workoutVariables: HF_OFF });
+    try { localStorage.setItem(P + "walkOn", "1"); } catch {}
+    await walkSync(true);
+  } catch (e) { walkErr(e); }
+}
+function walkErr(e) {
+  const m = String((e && (e.message || e.code)) || e || "");
+  walkMsg = /install|not.?available|unavailable|HEALTH_CONNECT/i.test(m) ? "Instale ou atualize o app Health Connect (Play Store) e tente de novo." : /permis|denied|PERMISSION/i.test(m) ? "Permissão negada. Toque em conectar e permita ler os passos." : "Não consegui ler os passos agora. Tente de novo em instantes.";
+  renderWalk(); setTimeout(() => { walkMsg = ""; renderWalk(); }, 8000);
+}
+function hfPoints(x, out) {
+  out = out || [];
+  if (Array.isArray(x)) x.forEach(y => hfPoints(y, out));
+  else if (x && typeof x === "object") {
+    const t = x.startDate ?? x.StartDate ?? x.startTime ?? x.date; let v = x.values ?? x.Values ?? x.value ?? x.Value;
+    if (Array.isArray(v)) v = v.length ? v.reduce((a, b) => a + (+b || 0), 0) : null;
+    if (v != null && Number.isFinite(+v) && (t != null || !Object.values(x).some(y => y && typeof y === "object" && !Array.isArray(y)))) out.push({ t, v: +v });
+    else Object.values(x).forEach(y => { if (y && typeof y === "object") hfPoints(y, out); });
+  }
+  return out;
+}
+function hfTime(t) { if (t == null) return NaN; if (typeof t === "number" || /^\d+$/.test(t)) { const n = +t; return n < 1e12 ? n * 1000 : n; } return Date.parse(String(t).replace(/([+-]\d{2})(\d{2})$/, "$1:$2")); }
+async function walkSync(loud) {
+  const H = hfPlug(); if (!H || !walkOn() || walkBusy) return;
+  walkBusy = true; if (loud) renderWalk();
+  try {
+    const iso = d => d.toISOString().split(".")[0] + "Z";
+    const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - 6);
+    const end = new Date(); end.setMinutes(59, 59, 0);
+    const r = await H.getData({ parameters: JSON.stringify({ Variable: "STEPS", StartDate: iso(start), EndDate: iso(end), TimeUnit: "HOUR", OperationType: "SUM", TimeUnitLength: 1, AdvancedQueryReturnType: "ALL_DATA", AdvancedQueryResultType: "RAW_DATA" }) });
+    let data = r && r.results; if (typeof data === "string") data = JSON.parse(data || "[]");
+    const pts = hfPoints(data), sums = {};
+    pts.forEach((p, i) => {
+      let ms = hfTime(p.t); if (!Number.isFinite(ms)) ms = start.getTime() + i * 3600000;
+      const d = new Date(ms), k = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      sums[k] = (sums[k] || 0) + p.v;
+    });
+    let changed = false;
+    Object.entries(sums).forEach(([k, v]) => { v = Math.round(v); if (v > (+walk[k] || 0)) { walk[k] = v; changed = true; } });
+    if (changed) save("walk", walk);
+    if (loud) notify(pts.length ? "Passos atualizados!" : "O Health Connect ainda não tem passos. Ative a contagem no app Google Fit ou Samsung Health.");
+  } catch (e) { if (loud) walkErr(e); }
+  walkBusy = false; renderWalk();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) walkSync(false); });
+setTimeout(() => walkSync(false), 1500);
 
 // ============ TREINOS ============
 $("trainingForm").onsubmit = e => {
@@ -1606,8 +1710,49 @@ function renderPlans() {
     box.append(st, del); r.append(box); c.append(r);
   });
 }
+// ---- progressão automática ----
+const PROG_NEXT = {
+  "Flexão inclinada (mãos elevadas)": "Flexão de braço", "Flexão de braço": "Flexão declinada (pés elevados)", "Flexão declinada (pés elevados)": "Flexão arqueiro",
+  "Pike push-up": "Flexão em parada de mão na parede", "Mergulho no banco": "Mergulho nas paralelas",
+  "Remada com toalha na porta": "Barra australiana (remada invertida)", "Barra australiana (remada invertida)": "Barra fixa negativa", "Barra fixa negativa": "Barra fixa",
+  "Agachamento livre sem peso": "Agachamento búlgaro sem peso", "Subida no banco (step-up)": "Agachamento búlgaro sem peso", "Agachamento búlgaro sem peso": "Agachamento pistol (com apoio)",
+  "Ponte de glúteo": "Elevação pélvica unilateral", "Elevação de pernas (infra)": "Elevação de joelhos na barra", "Elevação de joelhos na barra": "Elevação de pernas na barra",
+  "Abdominal supra": "Hollow hold (canoa)"
+};
+function progFor(item) {
+  if (!item || !item.exercise || !(+item.reps > 0)) return null;
+  const n = norm(item.exercise), byDay = {};
+  workouts.forEach(w => { if (norm(w.exercise) === n) byDay[w.date] = w; });
+  const days = Object.keys(byDay).sort(); if (days.length < 2) return null;
+  const a = byDay[days[days.length - 1]], b = byDay[days[days.length - 2]];
+  const hit = w => +w.reps >= +item.reps && +w.sets >= (+item.sets || 1);
+  if (!hit(a) || !hit(b)) return null;
+  const timed = isTimed(item.exercise);
+  if (+a.load > 0) {
+    if (+b.load !== +a.load) return null;
+    const nl = Math.round((+a.load + (+a.load < 20 ? 1 : 2.5)) * 2) / 2;
+    return { type: "load", load: nl, txt: "Você completou tudo nas 2 últimas vezes. Hora de subir para " + fmt(nl) + " kg.", btn: "Usar " + fmt(nl) + " kg" };
+  }
+  const nx = PROG_NEXT[item.exercise];
+  if (nx && libFind(nx)) return { type: "swap", next: nx, txt: "Você dominou este exercício. Próximo nível: " + nx + ".", btn: "Trocar na ficha" };
+  const nr = timed ? +item.reps + 10 : +item.reps + 2;
+  return { type: "reps", reps: nr, txt: "Você completou tudo nas 2 últimas vezes. Suba a meta para " + nr + (timed ? " segundos." : " repetições."), btn: "Subir meta" };
+}
+function applyProg(row, pr) {
+  const pl = session && plans.find(p => p.id === session.planId), it = pl && pl.items.find(i => norm(i.exercise) === norm(row.exercise));
+  const srow = session && session.rows.find(x => x !== row && norm(x.exercise) === norm(row.exercise));
+  if (pr.type === "load") { row.load = pr.load; if (gym && gym.rows.includes(row)) $("gymLoad").value = pr.load; notify("Carga ajustada para " + fmt(pr.load) + " kg. Bom treino!"); }
+  else if (pr.type === "reps") { row.reps = pr.reps; if (srow) srow.reps = pr.reps; if (it) { it.reps = pr.reps; save("plans", plans); } notify("Meta atualizada para " + pr.reps + (it ? " na ficha." : ".")); }
+  else if (pr.type === "swap") {
+    const L = libFind(pr.next);
+    if (it) { it.exercise = pr.next; it.muscle = L[1]; save("plans", plans); }
+    [row, srow].forEach(x => { if (x) { x.exercise = pr.next; x.muscle = L[1]; x.load = 0; x.progDone = true; } });
+    notify("Ficha atualizada: agora é " + pr.next + ".");
+  }
+  row.progDone = true; if (srow) srow.progDone = true;
+}
 function startSession(p) {
-  session = { name: p.name, rows: p.items.map(i => { const n = norm(i.exercise), l = [...workouts].reverse().find(w => norm(w.exercise) === n); return { ...i, load: l ? l.load : "" }; }) };
+  session = { name: p.name, planId: p.id, rows: p.items.map(i => { const n = norm(i.exercise), l = [...workouts].reverse().find(w => norm(w.exercise) === n); return { ...i, load: l ? l.load : "", prog: progFor(i) }; }) };
   renderSession(); revealEl($("session")); $("session").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function renderSession() {
@@ -1618,9 +1763,18 @@ function renderSession() {
     const row = el("div", "srow"), lab = el("label", "scheck"), cb = el("input", "s-done"); cb.type = "checkbox"; cb.checked = true;
     lab.append(cb, el("span", null, r.exercise));
     const mk = (cls, v, max, step, ar) => { const x = el("input", cls); x.type = "number"; x.value = v; x.min = 0; x.max = max; x.step = step; x.setAttribute("aria-label", ar + ", " + r.exercise); return x; };
-    row.append(lab, mk("s-sets", r.sets, 50, 1, "Séries"), mk("s-reps", r.reps, 100, 1, "Repetições"), mk("s-load", r.load, 1000, 0.5, "Carga em kg"));
+    row.append(lab, mk("s-sets", r.sets, 50, 1, "Séries"), mk("s-reps", r.reps, 1000, 1, isTimed(r.exercise) ? "Segundos" : "Repetições"), mk("s-load", r.load, 1000, 0.5, "Carga em kg"));
+    if (r.prog && !r.progDone) {
+      const h = el("div", "sprog"), bt = el("button", "btn small", r.prog.btn);
+      h.append(el("span", null, "↑ " + r.prog.txt), bt);
+      bt.onclick = () => { readSessionInputs(); applyProg(r, r.prog); renderSession(); };
+      row.append(h);
+    }
     b.append(row);
   });
+}
+function readSessionInputs() {
+  [...$("sessionRows").children].forEach((row, i) => { const r = session.rows[i]; if (!r || !row.querySelector(".s-sets")) return; r.sets = +row.querySelector(".s-sets").value || r.sets; r.reps = +row.querySelector(".s-reps").value || r.reps; r.load = row.querySelector(".s-load").value; });
 }
 function finishSession() {
   let n = 0, rec = 0;
@@ -1941,6 +2095,7 @@ const TOUR = [
   { page: "painel", sel: ".ring-card", t: "Anel de calorias", d: "Mostra quanto você já comeu hoje em relação à sua meta. O anel enche conforme você registra refeições e fica laranja se passar mais de 10% da meta." },
   { page: "painel", sel: "#mProt", up: ".card", t: "Macronutrientes", d: "Proteínas, carboidratos e gorduras do dia, comparados com as metas que a calculadora definiu." },
   { page: "painel", sel: "#dWater", up: ".grid", t: "Resumo rápido", d: "Água (com botão de +250 ml), exercícios de hoje, sono da noite e sua sequência de dias seguidos com algum registro." },
+  { page: "painel", sel: "#walkCard", t: "Passos de hoje", d: "No app Android, toque em 'Conectar ao Health Connect' e seus passos entram sozinhos, com distância e calorias estimadas. No site, anote o total do dia. Em 'Últimos 7 dias e meta' você vê a semana e escolhe sua meta diária." },
   { page: "painel", sel: "#week", up: ".card", t: "Últimos 7 dias", d: "Calorias de cada dia. A linha vertical marca sua meta, então dá para ver de relance os dias acima ou abaixo dela." },
   { page: "painel", sel: "#reportCard", t: "Relatório da semana", d: "Gera uma imagem com seus últimos 7 dias: treinos, volume, recordes, médias de calorias, proteína, água e sono. Dá para baixar ou copiar o texto." },
   { page: "painel", sel: "#checkin", t: "Check-in do dia", d: "De manhã e à tarde aparece este cartão: registre como dormiu e, se quiser, o peso do dia em dois toques. Some sozinho depois do registro." },
@@ -1959,10 +2114,10 @@ const TOUR = [
   { page: "cardapio", sel: "#shopList", up: ".card", t: "Lista de compras", d: "Soma automaticamente tudo o que está no cardápio. Marque o que já comprou ou copie a lista para mandar no WhatsApp." },
   { page: "treinos", sel: "#trainingForm", up: ".card", t: "Registrar exercício", d: "Digite o exercício, as séries, as repetições e a carga. Se você já fez esse exercício, o Kaizly mostra a última vez e preenche os campos." },
   { page: "treinos", sel: "#timer", up: ".notice", t: "Cronômetro de descanso", d: "Escolha 60 s, 90 s, 2 ou 3 min entre as séries. Ele avisa com som quando o descanso acaba. É o mesmo cronômetro do modo treino em tela cheia, e se você sair desta tela ele continua aparecendo no canto, com o botão Parar." },
-  { page: "treinos", sel: "#planList", up: ".card", t: "Fichas de treino", d: "Salve um treino como ficha (Treino A, B, C...). Ao tocar em 'Iniciar', os exercícios vêm com a última carga usada. Use o 'Modo tela cheia' na academia: um exercício por vez, séries marcadas e descanso automático." },
+  { page: "treinos", sel: "#planList", up: ".card", t: "Fichas de treino", d: "Salve um treino como ficha (Treino A, B, C...). Ao tocar em 'Iniciar', os exercícios vêm com a última carga usada. Use o 'Modo tela cheia' na academia: um exercício por vez, séries marcadas e descanso automático. Quando você completa tudo duas vezes seguidas, a ficha sugere subir a carga ou passar para um exercício mais difícil. Em exercícios de tempo (prancha, L-sit…), o modo tela cheia tem cronômetro com contagem regressiva." },
   { page: "treinos", sel: "#progList", t: "Treinos prontos", d: "Programas para iniciante, intermediário e avançado. Use os filtros 'Sem equipamento' (calistenia, HIIT e glúteos só com o corpo e uma cadeira) e 'Com barra fixa' (calistenia com barra de porta). Um toque e as fichas entram na sua lista." },
   { page: "treinos", sel: "#heat", up: ".card", t: "Frequência", d: "Cada quadrado é um dia das últimas 18 semanas. Quanto mais forte, mais exercícios você registrou naquele dia." },
-  { page: "treinos", sel: "#libList", up: ".card", t: "Biblioteca de exercícios", d: "74 exercícios com dicas de execução, filtrados por grupo muscular. 'Usar' leva o exercício para o formulário de registro." },
+  { page: "treinos", sel: "#libList", up: ".card", t: "Biblioteca de exercícios", d: "Mais de 100 exercícios com dicas de execução, filtrados por grupo muscular. 'Usar' leva o exercício para o formulário de registro." },
   { page: "treinos", sel: "#rmOut", up: ".card", t: "Calculadora de 1RM", d: "Informe uma carga e quantas repetições você fez: ela estima sua carga máxima e mostra quanto usar em cada porcentagem." },
   { page: "treinos", sel: "#swTime", up: ".card", t: "Cardio", d: "Use o cronômetro durante a caminhada, corrida ou bike, ou registre a sessão depois. O Kaizly estima as calorias e soma seus minutos da semana." },
   { page: "treinos", sel: "#loadSvg", up: ".card", t: "Evolução de carga", d: "Escolha um exercício e veja como sua carga máxima mudou ao longo do tempo." },
@@ -2331,7 +2486,7 @@ function lastOf(name) { const n = norm(name); return [...workouts].reverse().fin
 function openGym() {
   if (!session) return;
   const rows = [...$("sessionRows").children];
-  const list = session.rows.map((r, i) => { const row = rows[i]; return { exercise: r.exercise, muscle: r.muscle, sets: Math.max(1, +row.querySelector(".s-sets").value || r.sets), reps: Math.max(1, +row.querySelector(".s-reps").value || r.reps), load: Math.max(0, +row.querySelector(".s-load").value || 0), use: row.querySelector(".s-done").checked, done: 0 }; }).filter(r => r.use);
+  const list = session.rows.map((r, i) => { const row = rows[i]; return { exercise: r.exercise, muscle: r.muscle, sets: Math.max(1, +row.querySelector(".s-sets").value || r.sets), reps: Math.max(1, +row.querySelector(".s-reps").value || r.reps), load: Math.max(0, +row.querySelector(".s-load").value || 0), use: row.querySelector(".s-done").checked, done: 0, prog: r.progDone ? null : r.prog }; }).filter(r => r.use);
   if (!list.length) return notify("Marque ao menos um exercício.");
   gym = { i: 0, rows: list }; gymResting = false; $("gymRestSel").value = String(restPref());
   if (tInt) stopTimer();
@@ -2341,6 +2496,33 @@ function openGym() {
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); } catch {}
   renderGym();
 }
+const isTimed = name => { const L = libFind(name); return !!(L && /segundos/.test(L[3])); };
+let hold = null;
+const holdFmt = s => { s = Math.max(0, Math.ceil(s)); return pad(Math.floor(s / 60)) + ":" + pad(s % 60); };
+function holdStop() { if (hold) clearInterval(hold.int); hold = null; }
+function beepShort() { try { if (!audio) return; const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 660; g.gain.setValueAtTime(.12, audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .12); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + .12); } catch {} }
+function holdTick() {
+  if (!hold || !gym) return holdStop();
+  const now = Date.now(), box = $("gymHold");
+  if (hold.phase === "prep") {
+    const left = Math.ceil((hold.prepEnd - now) / 1000);
+    if (left > 0) { text("gymHoldT", String(left)); text("gymHoldTxt", "Prepare-se…"); if (left !== hold.last) { hold.last = left; beepShort(); } return; }
+    hold.phase = "go"; hold.start = now; hold.end = now + hold.secs * 1000; box.classList.add("go"); text("gymHoldBtn", "Parar"); beep();
+  }
+  const left = (hold.end - now) / 1000;
+  text("gymHoldT", holdFmt(left)); text("gymHoldTxt", "Segure firme!");
+  if (left <= 0) { const secs = hold.secs; holdStop(); $("gymReps").value = secs; gymSet(); }
+}
+function gymHold() {
+  if (hold) {
+    const done = hold.phase === "go" ? Math.round((Date.now() - hold.start) / 1000) : 0; holdStop();
+    if (done > 0) { $("gymReps").value = done; notify("Você segurou " + done + " s. Toque em concluir para salvar a série."); }
+    renderGym(); return;
+  }
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume && audio.resume(); } catch {}
+  hold = { phase: "prep", prepEnd: Date.now() + 3000, secs: Math.max(5, Math.round(+$("gymReps").value || 30)), last: 0 };
+  hold.int = setInterval(holdTick, 200); text("gymHoldBtn", "Cancelar"); holdTick();
+}
 function renderGym() {
   const r = gym.rows[gym.i], total = gym.rows.reduce((t, x) => t + x.sets, 0), done = gym.rows.reduce((t, x) => t + Math.min(x.done, x.sets), 0);
   text("gymCount", "Exercício " + (gym.i + 1) + " de " + gym.rows.length + " · " + session.name);
@@ -2349,7 +2531,11 @@ function renderGym() {
   const L = libFind(r.exercise); text("gymTip", L ? L[3] : "");
   $("gymSets").replaceChildren(...Array.from({ length: Math.max(r.sets, r.done) }, (_, k) => el("span", "gdot" + (k < r.done ? " on" : ""), String(k + 1))));
   $("gymReps").value = r.reps; $("gymLoad").value = r.load;
-  const last = lastOf(r.exercise); text("gymLast", last ? "Última vez: " + last.sets + " × " + last.reps + " com " + fmt(last.load) + " kg (" + shortDate(last.date) + ")" : "");
+  const timed = isTimed(r.exercise);
+  text("gymRepsLbl", timed ? "Segundos" : "Repetições");
+  if (!hold) { $("gymHold").classList.toggle("hidden", !timed); $("gymHold").classList.remove("go"); text("gymHoldT", holdFmt(r.reps)); text("gymHoldTxt", "Toque em iniciar: 3 segundos para se preparar."); text("gymHoldBtn", "Iniciar cronômetro"); }
+  const pr = r.prog; $("gymProg").classList.toggle("hidden", !pr || !!r.progDone); if (pr) { text("gymProgTxt", pr.txt); text("gymProgBtn", pr.btn); }
+  const last = lastOf(r.exercise); text("gymLast", last ? "Última vez: " + last.sets + " × " + last.reps + (timed ? " s" : "") + (last.load > 0 ? " com " + fmt(last.load) + " kg" : "") + " (" + shortDate(last.date) + ")" : "");
   text("gymSetBtn", r.done >= r.sets ? "Série extra concluída" : "Série " + (r.done + 1) + " de " + r.sets + " concluída");
   $("gymRest").classList.toggle("hidden", !gymResting); $("gymWork").classList.toggle("hidden", gymResting);
   const nx = r.done >= r.sets ? gym.rows[gym.i + 1] : r;
@@ -2357,7 +2543,7 @@ function renderGym() {
 }
 function gymStep(v) { const [k, d] = v.split(":"), inp = k === "reps" ? $("gymReps") : $("gymLoad"); inp.value = Math.max(0, Math.round(((+inp.value || 0) + +d) * 2) / 2); }
 function gymSet() {
-  const r = gym.rows[gym.i];
+  holdStop(); const r = gym.rows[gym.i];
   r.reps = Math.max(1, Math.round(+$("gymReps").value || r.reps)); r.load = Math.max(0, +$("gymLoad").value || 0); r.done++;
   if (gym.rows.every(x => x.done >= x.sets)) { renderGym(); gymFinish(true); return; }
   gymResting = true; renderGym(); startTimer(+$("gymRestSel").value || restPref());
@@ -2369,9 +2555,9 @@ function endGymRest(sound) {
   const r = gym.rows[gym.i]; if (r.done >= r.sets && gym.i < gym.rows.length - 1) gym.i++;
   renderGym();
 }
-function gymMove(n) { const i = gym.i + n; if (i < 0 || i >= gym.rows.length) return; if (gymResting) stopTimer(); gymResting = false; gym.i = i; renderGym(); }
+function gymMove(n) { const i = gym.i + n; if (i < 0 || i >= gym.rows.length) return; holdStop(); if (gymResting) stopTimer(); gymResting = false; gym.i = i; renderGym(); }
 function closeGym() {
-  if (gymResting) stopTimer(); gym = null; gymResting = false;
+  holdStop(); if (gymResting) stopTimer(); gym = null; gymResting = false;
   $("gym").classList.add("hidden"); document.body.style.overflow = "";
   try { document.fullscreenElement && document.exitFullscreen().catch(() => {}); } catch {}
   try { wakeLock && wakeLock.release(); } catch {} wakeLock = null;
@@ -2385,7 +2571,7 @@ async function gymFinish(complete) {
   save("workouts", workouts); session = null; renderSession(); closeGym(); renderAll();
   notify((complete ? "Treino completo! " : "Treino salvo! ") + doneRows.length + (doneRows.length === 1 ? " exercício" : " exercícios") + (rec ? " · " + rec + (rec === 1 ? " recorde" : " recordes") : "") + ".");
 }
-Object.assign(actions, { gymOpen: openGym, gymSet, gymExit: () => gymFinish(false), gymNext: () => gymMove(1), gymPrev: () => gymMove(-1), gymRestSkip: () => endGymRest(false), gymRestAdd: () => { if (tEnd) { tEnd += 15000; tick(); restNotify(tEnd); } } });
+Object.assign(actions, { gymOpen: openGym, gymSet, gymHold, gymProgApply: () => { const r = gym && gym.rows[gym.i]; if (!r || !r.prog) return; applyProg(r, r.prog); r.progDone = true; renderGym(); }, gymExit: () => gymFinish(false), gymNext: () => gymMove(1), gymPrev: () => gymMove(-1), gymRestSkip: () => endGymRest(false), gymRestAdd: () => { if (tEnd) { tEnd += 15000; tick(); restNotify(tEnd); } } });
 $("gymRestSel").onchange = e => setRestPref(+e.target.value);
 
 // ============ RESUMO SEMANAL DE MACROS ============
@@ -2646,7 +2832,7 @@ function renderCompare(mk) {
 $("cmpA").onchange = () => renderCompare(); $("cmpB").onchange = () => renderCompare(); $("cmpPose").onchange = () => renderCompare();
 
 // ============ SINCRONIZAÇÃO (conta Claude ou conta Kaizly na nuvem) ============
-var SYNC_KEYS = ["user", "profile", "foods", "workouts", "waters", "waterTarget", "progress", "sleeps", "customFoods", "plans", "favMeals", "goals", "badges", "mealPlan", "shopChecked", "waterLog", "cups", "cardio", "barcodes", "theme", "tutorialSeen"];
+var SYNC_KEYS = ["walk", "walkGoal", "user", "profile", "foods", "workouts", "waters", "waterTarget", "progress", "sleeps", "customFoods", "plans", "favMeals", "goals", "badges", "mealPlan", "shopChecked", "waterLog", "cups", "cardio", "barcodes", "theme", "tutorialSeen"];
 var backend = null, pushTimer = null, pushing = false, lastPull = 0, syncSt = "wait", sb = null, supaUser = null;
 var pendingKeys = new Set();
 const SUPA_URL = "https://mhgezbsnwnvzwvdsptqk.supabase.co", SUPA_KEY = "sb_publishable_Ktjln9m7cZq-jJHoTFPblw_qyH5-zEK";
