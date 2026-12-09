@@ -1675,8 +1675,19 @@ function tick() {
 function startTimer(sec) {
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); } catch {}
   tEnd = Date.now() + sec * 1000; clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
+  restNotify(tEnd);
 }
-function stopTimer() { clearInterval(tInt); tInt = null; tEnd = 0; text("timer", "00:00"); $("timer").classList.remove("run"); $("restPill").classList.add("hidden"); }
+// No app Android, avisa o fim do descanso mesmo com a tela bloqueada ou o app em segundo plano.
+async function restNotify(at) {
+  const L = (typeof lnPlugin === "function") && lnPlugin(); if (!L) return;
+  try {
+    await L.cancel({ notifications: [{ id: 990 }] });
+    if (!at) return;
+    const p = await L.checkPermissions(); if (p.display !== "granted") return;
+    await L.schedule({ notifications: [{ id: 990, title: "Descanso concluído ⏱️", body: "Bora para a próxima série!", schedule: { at: new Date(at), allowWhileIdle: true }, smallIcon: "ic_stat_kaizly", iconColor: "#8B5CF6" }] });
+  } catch {}
+}
+function stopTimer() { restNotify(0); clearInterval(tInt); tInt = null; tEnd = 0; text("timer", "00:00"); $("timer").classList.remove("run"); $("restPill").classList.add("hidden"); }
 function beep() {
   try { if (!audio) return; [0, .25, .5].forEach(t => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.15, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t + .2); o.connect(g).connect(audio.destination); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .2); }); } catch {}
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {}
@@ -1890,15 +1901,31 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => {
   if (tourOn && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { tourMove(e.key === "ArrowRight" ? 1 : -1); return; }
   if (e.key !== "Escape") return;
-  if (!$("modal").classList.contains("hidden")) closeModal(false);
-  else if (!$("editModal").classList.contains("hidden")) closeEdit(null);
-  else if (tourOn) endTour();
-  else if (!$("scanOv").classList.contains("hidden")) stopScan();
-  else if (!$("report").classList.contains("hidden")) $("report").classList.add("hidden");
-  else if (!$("aiPanel").classList.contains("hidden")) aiClose();
-  else if (!$("onboarding").classList.contains("hidden")) finishTutorial(false);
-  else closeMenu();
+  if (!closeTopLayer() && !$("onboarding").classList.contains("hidden")) finishTutorial(false);
 });
+// Fecha a janela que estiver por cima (diálogos, modo treino, tour, leitor, menu). Devolve true se fechou algo.
+function closeTopLayer() {
+  const open = id => $(id) && !$(id).classList.contains("hidden");
+  if (open("modal")) { closeModal(false); return true; }
+  if (open("editModal")) { closeEdit(null); return true; }
+  if (open("gym")) { actions.gymExit(); return true; }
+  if (tourOn) { endTour(); return true; }
+  if (open("scanOv")) { stopScan(); return true; }
+  if (open("report")) { $("report").classList.add("hidden"); return true; }
+  if (open("aiPanel")) { aiClose(); return true; }
+  if ($("sidebar").classList.contains("open")) { closeMenu(); return true; }
+  return false;
+}
+// Botão Voltar do Android: fecha a janela aberta; depois volta para o Painel; no Painel, deixa o app em segundo plano.
+try {
+  const AppPl = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (AppPl) AppPl.addListener("backButton", () => {
+    if (!$("onboarding").classList.contains("hidden")) return;
+    if (closeTopLayer()) return;
+    if (current && current !== "painel") { go("painel"); return; }
+    try { AppPl.minimizeApp(); } catch {}
+  });
+} catch {}
 
 // ============ TOUR GUIADO ============
 const AI_ENABLED = false; // assistente desativado por enquanto: mude para true para reativar
@@ -2298,6 +2325,7 @@ function gymSet() {
 }
 function endGymRest(sound) {
   if (tInt) { clearInterval(tInt); tInt = null; tEnd = 0; text("timer", "00:00"); $("timer").classList.remove("run"); }
+  if (!sound) restNotify(0);
   gymResting = false; if (sound) beep();
   const r = gym.rows[gym.i]; if (r.done >= r.sets && gym.i < gym.rows.length - 1) gym.i++;
   renderGym();
@@ -2318,7 +2346,7 @@ async function gymFinish(complete) {
   save("workouts", workouts); session = null; renderSession(); closeGym(); renderAll();
   notify((complete ? "Treino completo! " : "Treino salvo! ") + doneRows.length + (doneRows.length === 1 ? " exercício" : " exercícios") + (rec ? " · " + rec + (rec === 1 ? " recorde" : " recordes") : "") + ".");
 }
-Object.assign(actions, { gymOpen: openGym, gymSet, gymExit: () => gymFinish(false), gymNext: () => gymMove(1), gymPrev: () => gymMove(-1), gymRestSkip: () => endGymRest(false), gymRestAdd: () => { if (tEnd) { tEnd += 15000; tick(); } } });
+Object.assign(actions, { gymOpen: openGym, gymSet, gymExit: () => gymFinish(false), gymNext: () => gymMove(1), gymPrev: () => gymMove(-1), gymRestSkip: () => endGymRest(false), gymRestAdd: () => { if (tEnd) { tEnd += 15000; tick(); restNotify(tEnd); } } });
 $("gymRestSel").onchange = e => setRestPref(+e.target.value);
 
 // ============ RESUMO SEMANAL DE MACROS ============
@@ -2752,6 +2780,19 @@ try {
 } catch { startSupa(); }
 document.addEventListener("visibilitychange", () => { if (!backend || !backend.ready) return; if (document.visibilityState === "visible" && Date.now() - lastPull > 30000) syncNow(false); else if (document.visibilityState === "hidden" && pendingKeys.size) flushSync(); });
 window.addEventListener("online", () => { if (backend && backend.ready) syncNow(false); });
+// Virada do dia: o app pode ficar aberto (ou em segundo plano no celular) de um dia para o outro.
+let shownDay = today();
+function checkNewDay() {
+  const t = today(); if (t === shownDay) return;
+  const old = shownDay; shownDay = t;
+  if (viewDate === old) viewDate = t;
+  ["progressDate", "sleepDate", "cdDate", "phDate"].forEach(id => { const e = $(id); if (!e) return; if (!e.value || e.value === old) e.value = t; e.max = t; });
+  text("today", new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
+  try { renderUser(); renderAll(); } catch {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkNewDay(); });
+window.addEventListener("focus", checkNewDay);
+setInterval(checkNewDay, 60000);
 Object.assign(actions, {
   syncNow: () => syncNow(false),
   supaUp: () => supaAuth("up"), supaReset: () => supaAuth("reset"),
@@ -2831,7 +2872,7 @@ $("cardioForm").onsubmit = e => {
   if (!(min >= 1 && min <= 600)) return notify("Informe a duração entre 1 e 600 minutos.");
   addCardio(cardioRecord(date, $("cdType").value, min, km)); $("cdMin").value = ""; $("cdKm").value = "";
 };
-function paceTxt(c) { if (!(c.km > 0)) return ""; const p = c.min / c.km, m = Math.floor(p), sx = Math.round((p - m) * 60); return " · ritmo " + m + ":" + pad(sx === 60 ? 0 : sx) + " min/km"; }
+function paceTxt(c) { if (!(c.km > 0) || !(+c.min > 0)) return ""; const secs = Math.round(+c.min / c.km * 60); return " · ritmo " + Math.floor(secs / 60) + ":" + pad(secs % 60) + " min/km"; }
 function renderCardio() {
   const ws = weekStart(0), wk = cardio.filter(c => c.date >= ws), min = wk.reduce((t, c) => t + (+c.min || 0), 0), km = wk.reduce((t, c) => t + (+c.km || 0), 0), kc = wk.reduce((t, c) => t + (+c.kcal || 0), 0);
   text("cdWeekMin", fmt(min, 0) + " min"); bar("cdWeekBar", min / 150 * 100);
