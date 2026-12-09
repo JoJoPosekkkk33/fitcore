@@ -27,7 +27,7 @@ html.light{--bg:#f5f2fc;--panel:#fff;--surface:#efe9fa;--border:#ddd3f0;--text:#
 body{background:var(--bg);color:var(--text);font:16px/1.55 Inter,'Segoe UI',Arial,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+*{-webkit-tap-highlight-color:transparent}:focus{outline:none}body.kbd :focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .muted{color:var(--muted);font-size:14px}
 .green{color:var(--green)}.blue{color:var(--blue)}.orange{color:var(--orange)}.purple{color:var(--purple)}
@@ -2792,6 +2792,8 @@ function checkNewDay() {
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkNewDay(); });
 window.addEventListener("focus", checkNewDay);
+document.addEventListener("keydown", e => { if (e.key === "Tab") document.body.classList.add("kbd"); });
+document.addEventListener("pointerdown", () => document.body.classList.remove("kbd"), true);
 setInterval(checkNewDay, 60000);
 Object.assign(actions, {
   syncNow: () => syncNow(false),
