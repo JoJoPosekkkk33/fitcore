@@ -1787,13 +1787,19 @@ function impFromJSON(txt) {
     return ok.map(p => ({ name: String(p.name).slice(0, 60), items: p.items.filter(i => i && i.exercise).map(i => ({ exercise: String(i.exercise).slice(0, 100), muscle: i.muscle || impMuscle(i.exercise), sets: +i.sets || 3, reps: +i.reps || 10, load: i.load ?? "", known: !!libFind(i.exercise) })) })).filter(p => p.items.length);
   } catch { return null; }
 }
-const loadLib = (src, test) => new Promise((res, rej) => { if (test()) return res(test()); const sc = document.createElement("script"); sc.src = src; sc.onload = () => test() ? res(test()) : rej(new Error("lib")); sc.onerror = () => { sc.remove(); rej(new Error("rede")); }; document.head.append(sc); });
+// Bibliotecas externas só rodam se o arquivo for exatamente o esperado (integridade SHA-384).
+const loadLib = (src, test, sri) => new Promise((res, rej) => { if (test()) return res(test()); const sc = document.createElement("script"); if (sri) { sc.integrity = sri; sc.crossOrigin = "anonymous"; } sc.src = src; sc.onload = () => test() ? res(test()) : rej(new Error("lib")); sc.onerror = () => { sc.remove(); rej(new Error("rede")); }; document.head.append(sc); });
 async function impReadFile(f) {
   const n = f.name.toLowerCase(), ext = n.split(".").pop();
   if (/^(png|jpe?g|webp|heic|gif)$/.test(ext) || /^image\//.test(f.type)) throw new Error("foto");
   if (ext === "pdf") {
-    const pdfjs = await loadLib("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js", () => window.pdfjsLib);
-    pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js";
+    const pdfjs = await loadLib("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js", () => window.pdfjsLib, "sha384-OemFRmhjDZwhIKuUld0HJozkF2YErsgDaCL41trxGQZt4/WgnopJQqQl2DvDZ07Z");
+    if (!pdfjs.GlobalWorkerOptions.workerSrc) {
+      const wb = await (await fetch("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js")).arrayBuffer();
+      const hh = "sha384-" + btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-384", wb))));
+      if (hh !== "sha384-sS8B4COeBqzQV9DaPpp5cbpF+xz2jPcFbN3L8FL3/dx0RMC6WLUwTUOFm0iFb1lw") throw new Error("lib");
+      pdfjs.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([wb], { type: "text/javascript" }));
+    }
     const doc = await pdfjs.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise; let txt = "";
     for (let p = 1; p <= Math.min(doc.numPages, 20); p++) {
       const items = (await (await doc.getPage(p)).getTextContent()).items.filter(i => i.str && i.str.trim()), rows = [];
@@ -1803,13 +1809,13 @@ async function impReadFile(f) {
     return txt;
   }
   if (ext === "xlsx" || ext === "xls" || ext === "ods") {
-    const X = await loadLib("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js", () => window.XLSX);
+    const X = await loadLib("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js", () => window.XLSX, "sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw");
     const wb = X.read(new Uint8Array(await f.arrayBuffer()), { type: "array" }); let txt = "";
     wb.SheetNames.forEach(sn => { const rows = X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, blankrows: false, defval: "" }); if (!rows.length) return; if (wb.SheetNames.length > 1) txt += sn + ":\n"; txt += impTable(rows); });
     return txt;
   }
   if (ext === "docx") {
-    const M = await loadLib("https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js", () => window.mammoth);
+    const M = await loadLib("https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js", () => window.mammoth, "sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y");
     return (await M.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value;
   }
   const raw = await f.text();
@@ -3618,8 +3624,8 @@ function scanFound(v) { stopScan(); try { navigator.vibrate && navigator.vibrate
 function loadZXing() {
   if (window.ZXing) return Promise.resolve(window.ZXing);
   // Primeiro a cópia que vem junto com o app (funciona sem internet); se não existir, a da internet.
-  const load = src => new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = src; sc.onload = () => window.ZXing ? res(window.ZXing) : rej(); sc.onerror = () => { sc.remove(); rej(); }; document.head.append(sc); });
-  return load("zxing.min.js").catch(() => load("https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"));
+  const load = (src, sri) => new Promise((res, rej) => { const sc = document.createElement("script"); if (sri) { sc.integrity = sri; sc.crossOrigin = "anonymous"; } sc.src = src; sc.onload = () => window.ZXing ? res(window.ZXing) : rej(); sc.onerror = () => { sc.remove(); rej(); }; document.head.append(sc); });
+  return load("zxing.min.js").catch(() => load("https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js", "sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB"));
 }
 async function webScan() {
   $("scanOv").classList.remove("hidden"); document.body.style.overflow = "hidden"; text("scanMsg", "Abrindo a câmera…");
