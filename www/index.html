@@ -277,7 +277,7 @@ main{margin-left:240px;padding:28px clamp(16px,3vw,40px);max-width:1440px}
     <div class="week" id="week"></div>
   </div>
   <div class="card" id="reportCard" style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-    <div><h3>Relatório da semana</h3><p class="muted">Seus últimos 7 dias numa imagem pronta para salvar ou compartilhar.</p></div>
+    <div><h3>Relatório da semana e do mês</h3><p class="muted">Seus últimos 7 ou 30 dias numa imagem pronta para salvar ou postar nos stories.</p></div>
     <button class="btn" data-act="reportOpen">Ver relatório</button>
   </div>
 </section>
@@ -1076,7 +1076,8 @@ html,body,*,*::before,*::after{-webkit-tap-highlight-color:rgba(0,0,0,0)!importa
 </div>
 
 <div class="overlay hidden" id="report">
-  <div class="dialog" style="max-width:520px;padding:20px" role="dialog" aria-modal="true" aria-label="Relatório da semana">
+  <div class="dialog" style="max-width:520px;padding:20px" role="dialog" aria-modal="true" aria-label="Relatório">
+    <div class="chips" id="reportChips" style="justify-content:center;margin-bottom:12px"></div>
     <canvas id="reportCanvas" width="1080" height="1350" aria-label="Imagem do relatório da semana"></canvas>
     <div class="actions" style="justify-content:center"><button class="btn" data-act="reportSave">Baixar imagem</button><button class="btn secondary" data-act="reportCopy">Copiar texto</button><button class="btn secondary" data-act="reportClose">Fechar</button></div>
   </div>
@@ -1750,6 +1751,7 @@ function applyProg(row, pr) {
     notify("Ficha atualizada: agora é " + pr.next + ".");
   }
   row.progDone = true; if (srow) srow.progDone = true;
+  save("progUps", (Number(read("progUps", 0)) || 0) + 1);
 }
 function startSession(p) {
   session = { name: p.name, planId: p.id, rows: p.items.map(i => { const n = norm(i.exercise), l = [...workouts].reverse().find(w => norm(w.exercise) === n); return { ...i, load: l ? l.load : "", prog: progFor(i) }; }) };
@@ -1973,7 +1975,7 @@ function setTheme(t) {
   $("themeDark").setAttribute("aria-pressed", t !== "light"); $("themeLight").setAttribute("aria-pressed", t === "light");
   drawChart();
 }
-function backupJSON() { return JSON.stringify({ version: "2.1", exportedAt: new Date().toISOString(), user, profile, foods, workouts, waters, waterTarget, progress, sleeps, customFoods, plans, favMeals, goals, badges, mealPlan, waterLog, cups, cardio }, null, 2); }
+function backupJSON() { return JSON.stringify({ version: "2.1", exportedAt: new Date().toISOString(), user, profile, foods, workouts, waters, waterTarget, progress, sleeps, customFoods, plans, favMeals, goals, badges, mealPlan, waterLog, cups, cardio, walk, walkGoal, progUps: Number(read("progUps", 0)) || 0 }, null, 2); }
 async function copyBackup() {
   if (await copyText(backupJSON())) notify("Backup copiado! Cole e guarde num lugar seguro.");
   else { $("importText").value = backupJSON(); $("importText").select(); notify("Não deu para copiar automaticamente. O backup está no campo de texto: copie manualmente."); }
@@ -2005,7 +2007,7 @@ async function restore(raw) {
   if (!b || typeof b !== "object" || !("foods" in b || "workouts" in b || "progress" in b)) return notify("Esse arquivo não parece um backup do Kaizly.");
   if (!await ask("Restaurar este backup? Os dados atuais deste navegador serão substituídos.", "Restaurar")) return;
   save("user", obj(b.user, { name: "", goal: "gain" })); save("profile", obj(b.profile, null)); save("foods", obj(b.foods, {})); save("workouts", arr(b.workouts));
-  save("waters", obj(b.waters, {})); save("waterTarget", Number(b.waterTarget) || 2500); save("progress", arr(b.progress)); save("sleeps", arr(b.sleeps)); save("customFoods", arr(b.customFoods)); save("plans", arr(b.plans)); save("favMeals", arr(b.favMeals)); save("goals", arr(b.goals)); save("badges", obj(b.badges, {})); save("mealPlan", obj(b.mealPlan, {})); save("waterLog", obj(b.waterLog, {})); save("cups", arr(b.cups).length ? arr(b.cups) : [200, 250, 500]); save("cardio", arr(b.cardio));
+  save("waters", obj(b.waters, {})); save("waterTarget", Number(b.waterTarget) || 2500); save("progress", arr(b.progress)); save("sleeps", arr(b.sleeps)); save("customFoods", arr(b.customFoods)); save("plans", arr(b.plans)); save("favMeals", arr(b.favMeals)); save("goals", arr(b.goals)); save("badges", obj(b.badges, {})); save("mealPlan", obj(b.mealPlan, {})); save("waterLog", obj(b.waterLog, {})); save("cups", arr(b.cups).length ? arr(b.cups) : [200, 250, 500]); save("cardio", arr(b.cardio)); save("walk", obj(b.walk, {})); save("walkGoal", Number(b.walkGoal) || 8000); save("progUps", Number(b.progUps) || 0);
   save("tutorialSeen", true);
   load(); fillForms(); populateFoods(); renderUser(); renderAll(); $("importText").value = ""; notify("Backup restaurado!");
 }
@@ -2097,7 +2099,7 @@ const TOUR = [
   { page: "painel", sel: "#dWater", up: ".grid", t: "Resumo rápido", d: "Água (com botão de +250 ml), exercícios de hoje, sono da noite e sua sequência de dias seguidos com algum registro." },
   { page: "painel", sel: "#walkCard", t: "Passos de hoje", d: "No app Android, toque em 'Conectar ao Health Connect' e seus passos entram sozinhos, com distância e calorias estimadas. No site, anote o total do dia. Em 'Últimos 7 dias e meta' você vê a semana e escolhe sua meta diária." },
   { page: "painel", sel: "#week", up: ".card", t: "Últimos 7 dias", d: "Calorias de cada dia. A linha vertical marca sua meta, então dá para ver de relance os dias acima ou abaixo dela." },
-  { page: "painel", sel: "#reportCard", t: "Relatório da semana", d: "Gera uma imagem com seus últimos 7 dias: treinos, volume, recordes, médias de calorias, proteína, água e sono. Dá para baixar ou copiar o texto." },
+  { page: "painel", sel: "#reportCard", t: "Relatório da semana e do mês", d: "Gera uma imagem com seus últimos 7 ou 30 dias (escolha Semana ou Mês no topo): treinos, volume, recordes, calorias, proteína, água, passos e sono. Dá para baixar e postar nos stories, ou copiar o texto." },
   { page: "painel", sel: "#checkin", t: "Check-in do dia", d: "De manhã e à tarde aparece este cartão: registre como dormiu e, se quiser, o peso do dia em dois toques. Some sozinho depois do registro." },
   { page: "painel", sel: "[data-act=pageHelp]", t: "Ajuda em qualquer página", d: "Em dúvida? Toque em 'Ajuda desta página' para ver um tour só da página aberta. A Central de ajuda, em Configurações, tem um tour para cada área." },
   { page: "calculadora", sel: "#calcForm", up: ".card", t: "Calculadora metabólica", d: "Informe idade, sexo, peso, altura, nível de atividade e objetivo. O Kaizly estima seu gasto diário e calcula metas de calorias e macros." },
@@ -2131,7 +2133,7 @@ const TOUR = [
   { page: "sono", sel: "#sleepForm", up: ".card", t: "Sono", d: "Registre as horas dormidas e a qualidade. Ao lado ficam os últimos 7 dias com a média; no histórico, cada noite pode ser editada." },
   { page: "metas", sel: "#goalForm", up: ".card", t: "Metas pessoais", d: "Crie metas de carga num exercício, dias de treino por semana, sequência, peso ou cintura. O progresso é calculado sozinho com o que você registra no site." },
   { page: "metas", sel: "#chIntro", t: "Desafios entre amigos", d: "Crie um grupo e mande o código para os amigos entrarem. Cada semana tem um ranking: treino vale 10 pontos, meta de água 5, refeições registradas 3 e noite bem dormida 3. O grupo só vê seu apelido e seus pontos." },
-  { page: "metas", sel: "#badgeGrid", t: "Conquistas", d: "Selos que você desbloqueia usando o Kaizly: treinos, recordes, sequências, água, sono e metas. Os bloqueados mostram quanto falta." },
+  { page: "metas", sel: "#badgeGrid", t: "Conquistas", d: "Selos que você desbloqueia usando o Kaizly: treinos, recordes, sequências, água, sono, metas, passos, treino em casa, primeira barra fixa, segurar 60 segundos na prancha e subir de nível nas fichas. Os bloqueados mostram quanto falta." },
   { page: "ajustes", sel: "#remCard", t: "Lembretes", d: "No app Android ou no iPhone (com o Kaizly na Tela de Início), ligue os lembretes de água, refeições, treino e sono e escolha os horários. Eles chegam como notificação mesmo com o app fechado." },
   { page: "ajustes", sel: "#syncText", up: ".card", t: "Sincronização", d: "Seus dados ficam salvos na nuvem e aparecem em qualquer aparelho: pela sua conta Claude quando o Kaizly é aberto no Claude, ou pela conta Kaizly no app. Aqui você vê a última sincronização." },
   { page: "ajustes", sel: "#importFile", up: ".card", t: "Backup", d: "Guarde uma cópia dos seus dados de vez em quando: dá para copiar, baixar e restaurar. Também dá para exportar planilhas (CSV) de alimentação, treinos, cardio, medidas e sono." },
@@ -2695,28 +2697,34 @@ Object.assign(actions, {
 });
 
 // ============ RELATÓRIO DA SEMANA ============
+let reportDays = 7;
 function weekStats() {
-  const from = dayKey(6), to = today(), inR = d => d >= from && d <= to;
+  const N = reportDays, from = dayKey(N - 1), to = today(), inR = d => d >= from && d <= to;
   const ws = workouts.filter(w => inR(w.date));
   let rec = 0;
   ws.forEach(w => { const n = norm(w.exercise), prev = workouts.filter(x => norm(x.exercise) === n && x.date < w.date).map(x => +x.load || 0); if (prev.length && w.load > Math.max(...prev)) rec++; });
   const fd = []; let wsum = 0, wdays = 0, whit = 0;
-  for (let i = 0; i < 7; i++) { const k = dayKey(i), t = sumDay(k); if (t.calories > 0) fd.push(t); const w = +waters[k] || 0; if (w > 0) { wsum += w; wdays++; } if (w >= waterTarget) whit++; }
+  let steps = 0, stepBest = 0, stepHit = 0;
+  for (let i = 0; i < N; i++) { const k = dayKey(i), t = sumDay(k), st = +walk[k] || 0; steps += st; stepBest = Math.max(stepBest, st); if (st >= walkGoal) stepHit++; if (t.calories > 0) fd.push(t); const w = +waters[k] || 0; if (w > 0) { wsum += w; wdays++; } if (w >= waterTarget) whit++; }
   const sl = sleeps.filter(x => inR(x.date)), pr = progress.filter(p => inR(p.date) && +p.weight > 0), before = progress.filter(p => p.date < from && +p.weight > 0);
   const w0 = before.length ? +before[before.length - 1].weight : pr.length ? +pr[0].weight : null, w1 = pr.length ? +pr[pr.length - 1].weight : null;
   return {
     from, to, days: new Set(ws.map(w => w.date)).size, ex: ws.length, vol: ws.reduce((t, w) => t + (w.sets * w.reps * w.load || 0), 0), rec,
     kcal: fd.length ? fd.reduce((s, t) => s + t.calories, 0) / fd.length : null, prot: fd.length ? fd.reduce((s, t) => s + t.protein, 0) / fd.length : null,
     water: wdays ? wsum / wdays : null, whit, sleep: sl.length ? sl.reduce((s, x) => s + (+x.hours || 0), 0) / sl.length : null,
-    streak: streak(), w0, w1: w1 != null && w0 != null && (before.length || pr.length > 1) ? w1 : null, badges: Object.values(badges).filter(inR).length
+    streak: streak(), w0, w1: w1 != null && w0 != null && (before.length || pr.length > 1) ? w1 : null, badges: Object.values(badges).filter(inR).length,
+    N, steps, stepBest, stepHit, cardio: cardio.filter(c => inR(c.date)).reduce((t, c) => t + (+c.min || 0), 0)
   };
 }
 function reportText() {
   const s = weekStats(), r = v => v == null ? "--" : fmt(v, 0);
-  return "Minha semana no Kaizly (" + shortDate(s.from) + " a " + shortDate(s.to) + ")\n" +
-    "• Treinos: " + s.days + " de 7 dias (" + s.ex + " exercícios)\n• Volume levantado: " + fmt(s.vol, 0) + " kg\n• Recordes: " + s.rec + "\n" +
+  return (s.N > 7 ? "Meu mês" : "Minha semana") + " no Kaizly (" + shortDate(s.from) + " a " + shortDate(s.to) + ")\n" +
+    "• Treinos: " + s.days + " de " + s.N + " dias (" + s.ex + " exercícios)\n• Volume levantado: " + fmt(s.vol, 0) + " kg\n• Recordes: " + s.rec + "\n" +
     "• Média de calorias: " + r(s.kcal) + " kcal · proteína: " + r(s.prot) + " g\n• Água: " + (s.water == null ? "--" : fmt(s.water / 1000, 1) + " L/dia") + " · meta batida em " + s.whit + " dias\n" +
-    "• Sono médio: " + (s.sleep == null ? "--" : fmt(s.sleep) + " h") + "\n• Sequência atual: " + s.streak + " dias" + (s.w1 != null ? "\n• Peso: " + fmt(s.w0) + " → " + fmt(s.w1) + " kg" : "");
+    "• Sono médio: " + (s.sleep == null ? "--" : fmt(s.sleep) + " h") + (s.steps ? "\n• Passos: " + fmt(s.steps, 0) + " (média de " + fmt(s.steps / s.N, 0) + " por dia)" : "") + (s.cardio ? "\n• Cardio: " + fmt(s.cardio, 0) + " min" : "") + "\n• Sequência atual: " + s.streak + " dias" + (s.w1 != null ? "\n• Peso: " + fmt(s.w0) + " → " + fmt(s.w1) + " kg" : "");
+}
+function renderReportChips() {
+  $("reportChips").replaceChildren(...[[7, "Semana"], [30, "Mês (30 dias)"]].map(([n, l]) => { const b = el("button", "chip" + (n === reportDays ? " on" : ""), l); b.setAttribute("aria-pressed", n === reportDays); b.onclick = () => { reportDays = n; renderReportChips(); drawReport(); }; return b; }));
 }
 function rr(x, X, Y, W, H, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
 async function drawReport() {
@@ -2726,13 +2734,13 @@ async function drawReport() {
   x.fillStyle = "#0f0b1a"; x.fillRect(0, 0, W, H);
   const g = x.createRadialGradient(920, 140, 40, 920, 140, 760); g.addColorStop(0, "rgba(139,92,246,.24)"); g.addColorStop(1, "rgba(139,92,246,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.font = "800 58px Poppins, " + IN; x.fillStyle = "#f6f3ff"; x.fillText("kaiz", 72, 118); x.fillStyle = "#ec4899"; x.fillText("ly", 72 + x.measureText("kaiz").width, 118);
-  x.font = "italic 900 118px " + BC; x.fillStyle = "#f5f7fa"; x.fillText("MINHA SEMANA", 66, 258);
+  x.font = "italic 900 118px " + BC; x.fillStyle = "#f5f7fa"; x.fillText(s.N > 7 ? "MEU MÊS" : "MINHA SEMANA", 66, 258);
   x.font = "500 32px " + IN; x.fillStyle = "#a59dc4"; x.fillText(shortDate(s.from) + " a " + shortDate(s.to) + (user.name ? " · " + user.name : ""), 72, 312);
   const tiles = [
-    ["Dias de treino", String(s.days), "de 7"], ["Volume levantado", fmt(s.vol, 0), "kg"],
+    ["Dias de treino", String(s.days), "de " + s.N], ["Volume levantado", fmt(s.vol, 0), "kg"],
     ["Recordes batidos", String(s.rec), s.rec === 1 ? "recorde" : "recordes"], ["Calorias por dia", s.kcal == null ? "--" : fmt(s.kcal, 0), "kcal"],
     ["Proteína por dia", s.prot == null ? "--" : fmt(s.prot, 0), "g"], ["Água por dia", s.water == null ? "--" : fmt(s.water / 1000, 1), "litros"],
-    ["Sono médio", s.sleep == null ? "--" : fmt(s.sleep), "horas"], ["Sequência atual", String(s.streak), s.streak === 1 ? "dia" : "dias"]
+    s.steps ? ["Passos por dia", fmt(s.steps / s.N, 0), "passos"] : ["Sono médio", s.sleep == null ? "--" : fmt(s.sleep), "horas"], ["Sequência atual", String(s.streak), s.streak === 1 ? "dia" : "dias"]
   ];
   tiles.forEach(([lab, val, unit], i) => {
     const X = i % 2 ? 556 : 72, Y = 372 + Math.floor(i / 2) * 206, TW = 452, TH = 182;
@@ -2742,17 +2750,17 @@ async function drawReport() {
     const vw = x.measureText(val).width; x.font = "600 28px " + IN; x.fillStyle = "#a59dc4"; x.fillText(unit, X + 42 + vw, Y + 144);
   });
   x.font = "600 30px " + IN; x.fillStyle = "#f5f7fa";
-  const foot = [s.w1 != null ? "Peso: " + fmt(s.w0) + " → " + fmt(s.w1) + " kg" : null, s.badges ? s.badges + (s.badges === 1 ? " conquista nova" : " conquistas novas") : null, s.whit ? "Meta de água em " + s.whit + (s.whit === 1 ? " dia" : " dias") : null].filter(Boolean).join("   ·   ");
-  const cw = cardio.filter(c => c.date >= s.from && c.date <= s.to).reduce((t, c) => t + (+c.min || 0), 0);
-  x.fillText((cw ? fmt(cw, 0) + " min de cardio" + (foot ? "   ·   " : "") : "") + (foot || (cw ? "" : "Bora para a próxima semana!")), 72, 1252);
+  let foot = [s.w1 != null ? "Peso: " + fmt(s.w0) + " → " + fmt(s.w1) + " kg" : null, s.cardio ? fmt(s.cardio, 0) + " min de cardio" : null, s.steps && s.sleep != null ? "Sono: " + fmt(s.sleep) + " h" : null, s.badges ? s.badges + (s.badges === 1 ? " conquista nova" : " conquistas novas") : null, s.whit ? "Água em dia: " + s.whit + "x" : null].filter(Boolean).slice(0, 3);
+  while (foot.length > 1 && x.measureText(foot.join("   ·   ")).width > 936) foot.pop();
+  x.fillText(foot.join("   ·   ") || (s.N > 7 ? "Bora para o próximo mês!" : "Bora para a próxima semana!"), 72, 1252);
   rr(x, 72, 1284, 936, 8, 4); x.fillStyle = LIME; x.fill();
 }
 Object.assign(actions, {
-  reportOpen: () => { $("report").classList.remove("hidden"); drawReport(); },
+  reportOpen: () => { $("report").classList.remove("hidden"); renderReportChips(); drawReport(); },
   reportClose: () => $("report").classList.add("hidden"),
   reportCopy: async () => { notify(await copyText(reportText()) ? "Texto do relatório copiado!" : "Não foi possível copiar aqui."); },
   reportSave: () => {
-    const name = "kaizly-semana-" + today() + ".png";
+    const name = "kaizly-" + (reportDays > 7 ? "mes-" : "semana-") + today() + ".png";
     $("reportCanvas").toBlob(async b => {
       if (!b) return notify("Não foi possível gerar a imagem.");
       if (dl) { try { await dl.save({ filename: name, data: b }); notify("Imagem salva!"); } catch (e) { notify(e && e.code === "declined" ? "Download cancelado." : "Não deu para baixar aqui. Tire um print da imagem."); } return; }
@@ -2832,7 +2840,7 @@ function renderCompare(mk) {
 $("cmpA").onchange = () => renderCompare(); $("cmpB").onchange = () => renderCompare(); $("cmpPose").onchange = () => renderCompare();
 
 // ============ SINCRONIZAÇÃO (conta Claude ou conta Kaizly na nuvem) ============
-var SYNC_KEYS = ["walk", "walkGoal", "user", "profile", "foods", "workouts", "waters", "waterTarget", "progress", "sleeps", "customFoods", "plans", "favMeals", "goals", "badges", "mealPlan", "shopChecked", "waterLog", "cups", "cardio", "barcodes", "theme", "tutorialSeen"];
+var SYNC_KEYS = ["walk", "walkGoal", "progUps", "user", "profile", "foods", "workouts", "waters", "waterTarget", "progress", "sleeps", "customFoods", "plans", "favMeals", "goals", "badges", "mealPlan", "shopChecked", "waterLog", "cups", "cardio", "barcodes", "theme", "tutorialSeen"];
 var backend = null, pushTimer = null, pushing = false, lastPull = 0, syncSt = "wait", sb = null, supaUser = null;
 var pendingKeys = new Set();
 const SUPA_URL = "https://mhgezbsnwnvzwvdsptqk.supabase.co", SUPA_KEY = "sb_publishable_Ktjln9m7cZq-jJHoTFPblw_qyH5-zEK";
@@ -3752,7 +3760,15 @@ function stats() {
     sleep7: sleeps.filter(x => +x.hours >= 7).length,
     weighIns: progress.filter(p => +p.weight > 0).length,
     goalsDone: goals.filter(g => g.doneAt || g.weeksDone).length,
-    cardioBest: cardioBestWeek()
+    cardioBest: cardioBestWeek(),
+    walkMax: Math.max(0, ...Object.values(walk).map(Number).filter(Number.isFinite)),
+    walkHit: Object.values(walk).filter(v => +v >= walkGoal).length,
+    walkWeek: (() => { let b = 0; for (let i = 0; i < 60; i++) { let t = 0; for (let j = 0; j < 7; j++) t += +walk[dayKey(i + j)] || 0; b = Math.max(b, t); } return b; })(),
+    homeDays: new Set(workouts.filter(w => { const L = libFind(w.exercise); return L && (NOEQ.includes(L[2]) || BAREQ.includes(L[2])); }).map(w => w.date)).size,
+    pull: workouts.some(w => /^barra fixa(?! negativa)|chin-up/i.test(w.exercise) && +w.reps >= 1) ? 1 : 0,
+    muscleUp: workouts.some(w => /muscle-up/i.test(w.exercise)) ? 1 : 0,
+    holdBest: Math.max(0, ...workouts.filter(w => isTimed(w.exercise)).map(w => +w.reps || 0)),
+    progUps: Number(read("progUps", 0)) || 0
   };
 }
 const BADGES = [
@@ -3774,7 +3790,15 @@ const BADGES = [
   ["cardio150", "i-flame", "Coração em dia", "Fazer 150 minutos de cardio em uma semana", s => [Math.round(s.cardioBest), 150]],
   ["sono7", "i-moon", "Bem descansado", "Dormir 7 horas ou mais em 7 noites", s => [s.sleep7, 7]],
   ["balanca", "i-trend", "Na balança", "Registrar seu peso 5 vezes", s => [s.weighIns, 5]],
-  ["meta", "i-target", "Missão cumprida", "Alcançar uma meta pessoal", s => [Math.min(s.goalsDone, 1), 1]]
+  ["meta", "i-target", "Missão cumprida", "Alcançar uma meta pessoal", s => [Math.min(s.goalsDone, 1), 1]],
+  ["passos10k", "i-walk", "Dez mil passos", "Dar 10.000 passos em um dia", s => [Math.min(s.walkMax, 10000), 10000]],
+  ["passosMeta7", "i-walk", "Pé na estrada", "Bater a meta de passos em 7 dias", s => [s.walkHit, 7]],
+  ["passos70k", "i-walk", "Semana em movimento", "Somar 70.000 passos em 7 dias seguidos", s => [Math.min(s.walkWeek, 70000), 70000]],
+  ["casa5", "i-gym", "Academia em casa", "Treinar em casa (calistenia ou sem equipamento) em 5 dias", s => [s.homeDays, 5]],
+  ["barra1", "i-trophy", "Primeira barra", "Registrar uma barra fixa completa", s => [s.pull, 1]],
+  ["prancha60", "i-timer", "Abdômen de aço", "Segurar 60 segundos num exercício de tempo", s => [Math.min(s.holdBest, 60), 60]],
+  ["evolucao", "i-trend", "Subindo de nível", "Aceitar 3 sugestões de progressão", s => [s.progUps, 3]],
+  ["muscleup", "i-trophy", "Muscle-up!", "Registrar um muscle-up", s => [s.muscleUp, 1]]
 ];
 function renderBadges() {
   const s = stats(), grid = $("badgeGrid"), fresh = [];
