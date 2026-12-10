@@ -54,6 +54,7 @@ button{cursor:pointer}
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/></symbol>
 <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8"/></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 15v4h14v-4"/></symbol>
 <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M8 12l2-4 4 1 2 3 3 1M10 8l-2 5"/></symbol>
 <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
 </svg>
@@ -428,6 +429,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 .gym-sets{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
 .gdot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--border);font-weight:800;color:var(--muted)}
 .gdot.on{background:var(--lime);border-color:var(--lime);color:#fff}
+.dialog.imp-dialog{max-width:620px;text-align:left;padding:24px}
+.imp-dialog textarea{width:100%;font:inherit;font-size:14px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px;resize:vertical}
+.imp-plan{border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:12px;background:var(--surface)}
+.imp-head{display:flex;gap:10px;align-items:center;margin-bottom:6px}.imp-head input[type=checkbox]{width:20px;height:20px;accent-color:var(--lime)}.imp-head input:not([type]){flex:1;font-weight:700}
+.imp-row{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--border);font-size:14px}
+.imp-tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--panel);color:var(--muted);white-space:nowrap}.imp-tag.ok{color:var(--green)}
 .gym-hold{text-align:center;width:100%;margin:4px 0 10px}
 .gym-hold b{display:block;font:800 clamp(64px,16vw,104px)/1 'Barlow Condensed',sans-serif;color:var(--pink);font-variant-numeric:tabular-nums}
 .gym-hold.go b{color:var(--green)}
@@ -539,6 +546,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
     <div class="card">
       <h3>Minhas fichas</h3>
       <div id="planList"></div>
+      <button class="btn secondary full" id="impBtn" data-act="impOpen" style="margin:12px 0 4px"><svg class="ic"><use href="#i-upload"/></svg>Importar ficha (texto, PDF, Word ou Excel)</button>
       <div class="field"><label for="planName">Nome da nova ficha</label><input id="planName" maxlength="60"></div>
       <button class="btn secondary full" data-act="planFromToday">Salvar o treino de hoje como ficha</button>
     </div>
@@ -1080,6 +1088,19 @@ html,body,*,*::before,*::after{-webkit-tap-highlight-color:rgba(0,0,0,0)!importa
     <div class="chips" id="reportChips" style="justify-content:center;margin-bottom:12px"></div>
     <canvas id="reportCanvas" width="1080" height="1350" aria-label="Imagem do relatório da semana"></canvas>
     <div class="actions" style="justify-content:center"><button class="btn" data-act="reportSave">Baixar imagem</button><button class="btn secondary" data-act="reportCopy">Copiar texto</button><button class="btn secondary" data-act="reportClose">Fechar</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="impOv">
+  <div class="dialog imp-dialog" role="dialog" aria-modal="true" aria-label="Importar ficha de treino">
+    <h3 style="margin-top:0">Importar ficha de treino</h3>
+    <p class="muted" style="font-size:14px">Cole o texto da ficha ou escolha um arquivo (PDF, Word, Excel, CSV ou texto). Funciona com fichas de personal, de outros apps ou mandadas por mensagem. Uma linha por exercício, por exemplo: <b>Supino reto 4x10 20kg</b>. Linhas como "Treino A" viram fichas separadas.</p>
+    <textarea id="impText" rows="7" maxlength="20000" placeholder="Treino A – Peito&#10;Supino reto 4x10&#10;Crucifixo 3x12&#10;&#10;Treino B – Costas&#10;Puxada frente 4x10&#10;Remada baixa 3x12" aria-label="Texto da ficha"></textarea>
+    <input type="file" id="impFileIn" accept=".txt,.csv,.pdf,.docx,.xlsx,.xls,.ods,.json,.md,image/*" hidden>
+    <div class="actions" style="justify-content:center;margin-top:10px"><button class="btn" data-act="impRead">Ler ficha</button><button class="btn secondary" data-act="impFile">Escolher arquivo</button><button class="btn secondary" data-act="impClose">Fechar</button></div>
+    <p class="muted" id="impMsg" aria-live="polite" style="font-size:14px"></p>
+    <div id="impPrev"></div>
+    <button class="btn full hidden" id="impSave" data-act="impSave" style="margin-top:12px">Importar</button>
   </div>
 </div>
 
@@ -1708,9 +1729,153 @@ function renderPlans() {
     const r = makeRow(p.name, p.items.map(i => i.exercise).join(", ")), box = el("div", "row-btns");
     const st = el("button", "btn small", "Iniciar"); st.onclick = () => startSession(p);
     const del = el("button", "delete", "Excluir"); del.onclick = async () => { if (!await ask("Excluir a ficha " + p.name + "? Seu histórico de treinos não muda.", "Excluir")) return; plans = plans.filter(x => x.id !== p.id); save("plans", plans); renderPlans(); };
-    box.append(st, del); r.append(box); c.append(r);
+    const sh = el("button", "btn small secondary", "Compartilhar"); sh.onclick = () => planShare(p);
+    box.append(st, sh, del); r.append(box); c.append(r);
   });
 }
+// ============ IMPORTAR E COMPARTILHAR FICHAS ============
+const IMP_KW = [["Cardio", /esteira|bike|bicicleta|eliptico|corrida|caminhada|escada|polichinelo|transport|remo erg/], ["Abdômen", /abdom|prancha|infra|obliquo|crunch|canivete|hollow/], ["Glúteos", /glut|pelvica|abdu[cç]|coice|ponte|hip thrust/], ["Bíceps", /rosca|biceps|scott/], ["Tríceps", /triceps|frances|testa|mergulho|pulley|coice de tri/], ["Ombros", /desenvolvimento|elevacao lateral|elevacao frontal|ombro|crucifixo inverso|face pull|arnold|encolhimento/], ["Peito", /supino|crucifixo|peck|voador|flexao|peitoral|crossover|cross over/], ["Costas", /puxada|remada|barra fixa|pulldown|pull down|serrote|terra|graviton|pull/], ["Pernas", /agach|leg|extensora|flexora|hack|afundo|passada|panturrilha|stiff|bulgaro|cadeira|mesa|sumo|adutor|gemeos/]];
+const IMP_STOP = new Set(["de", "da", "do", "das", "dos", "com", "na", "no", "nas", "nos", "a", "o", "e", "em", "para", "ou", "pegada"]);
+const impTok = s => norm(s).replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w && !IMP_STOP.has(w));
+function impMatch(name) {
+  const exact = libFind(name); if (exact) return { lib: exact, strong: true };
+  const t = impTok(name); if (!t.length) return null;
+  let best = null, bc = 0, bu = 0;
+  EXLIB.forEach(e => { const u = impTok(e[0]), inter = t.filter(w => u.includes(w)).length, cov = inter / t.length, uc = inter / u.length; if (cov > bc || (cov === bc && uc > bu)) { best = e; bc = cov; bu = uc; } });
+  if (!best || bc < .5) return null;
+  return { lib: best, strong: bc === 1 && bu >= .75 };
+}
+function impMuscle(name) { const m = impMatch(name); if (m) return m.lib[1]; const n = norm(name); const k = IMP_KW.find(([, re]) => re.test(n)); return k ? k[0] : "Corpo inteiro"; }
+const IMP_JUNK = /^(nome|aluno|aluna|personal|professor|professora|prof|data|objetivo|obs|observa|validade|frequ|telefone|whats|insta|e-?mail|cref|academia|in[ií]cio|t[ée]rmino|idade|peso|altura)\b|kaizly\.com|ficha do kaizly|aquecimento|alongamento|^p[áa]gina \d/i;
+const IMP_HEAD = /^(treino|ficha|dia|semana|segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo|seg|ter|qua|qui|sex|sab|dom|full ?body|superiores|inferiores|upper|lower|push|pull|legs)\b|^[A-F]\s*([\-–:).]|$)/i;
+function impLine(raw) {
+  let s = String(raw).replace(/\t/g, " ").replace(/ /g, " ").trim();
+  s = s.replace(/(descanso|desc\.?|intervalo|pausa)\s*:?\s*\d+\s*(s|seg\w*|min\w*|"|'')?/gi, " ");
+  s = s.replace(/^[\s•●▪◦○■□➤►✓✔\-–—*·>]+/, "").replace(/^\d{1,2}\s*[.)\-–:º°]\s*/, "").trim();
+  if (!s) return null;
+  let sets = null, reps = null, load = null, m;
+  if ((m = s.match(/(\d{1,2})\s*(?:x|×|\*)\s*(\d{1,3})(?:\s*(?:a|-|–|\/|ou)\s*(\d{1,3}))?\s*(segundos|seg|s\b|"|reps?|repeti[a-zà-ú]*)?/i))) { sets = +m[1]; reps = +m[2]; s = s.replace(m[0], " "); }
+  else if ((m = s.match(/(\d{1,2})\s*s[ée]ries?\s*(?:de|x|com|:)?\s*(\d{1,3})(?:\s*(?:a|-|–)\s*\d{1,3})?\s*(rep[a-zà-ú]*|seg[a-zà-ú]*|s\b)?/i))) { sets = +m[1]; reps = +m[2]; s = s.replace(m[0], " "); }
+  if ((m = s.match(/(\d{1,3}(?:[.,]\d+)?)\s*(kg|quilos?)\b/i))) { load = +m[1].replace(",", "."); s = s.replace(m[0], " "); }
+  if (reps == null && (m = s.match(/(\d{1,3})\s*(rep[a-zà-ú]*|segundos|seg\b|s\b)/i))) { reps = +m[1]; s = s.replace(m[0], " "); }
+  if (sets == null && reps == null && (m = s.match(/\s(\d{1,2})\s+(\d{1,3})(?:\s+(\d{1,3}(?:[.,]\d+)?))?\s*$/))) { sets = +m[1]; reps = +m[2]; if (m[3] && load == null) load = +m[3].replace(",", "."); s = s.replace(m[0], " "); }
+  s = s.replace(/\b(s[ée]ries?|repeti[çc][õo]es|reps?|carga|kg)\b/gi, " ").replace(/\s{2,}/g, " ").trim().replace(/^[\-–—:|,;.]+|[\-–—:|,;(]+$/g, "").trim();
+  return { name: s, sets, reps, load };
+}
+function impTitle(s) { s = s.replace(/[:\-–—]+$/, "").trim(); if (/^[A-F]$/i.test(s)) s = "Treino " + s.toUpperCase(); if (s === s.toUpperCase() && /[A-ZÀ-Ú]{3}/.test(s)) s = s.toLowerCase().replace(/(^|[\s\-–(\/])([a-zà-ú])/g, (m, a, c) => a + c.toUpperCase()).replace(/ (E|De|Da|Do|Com) /g, w => w.toLowerCase()); return s.slice(0, 60); }
+function impParse(text) {
+  // junta linhas que são só números (tabelas viram uma célula por linha em PDF/Word)
+  const lines = [];
+  String(text || "").split(/\r?\n/).forEach(l => { const t = l.trim(); if (!t) return; if (lines.length && /^(\d{1,3}(?:[.,]\d+)?\s*(kg|x|×|s|seg|reps?)?\s*){1,3}$|^\d{1,2}\s*[x×]\s*\d{1,3}/i.test(t) && !/[a-zà-ú]{4}/i.test(t)) lines[lines.length - 1] += "  " + t; else lines.push(t); });
+  const out = []; let cur = null;
+  const open = name => { cur = { name, items: [] }; out.push(cur); };
+  lines.forEach(l => {
+    if (l.length > 140 || IMP_JUNK.test(l.replace(/^[\s•\-–*]+/, ""))) return;
+    const r = impLine(l); if (!r || !r.name || !/[a-zà-ú]{2}/i.test(r.name)) return;
+    const hasNum = r.sets != null || r.reps != null;
+    if (!hasNum && (IMP_HEAD.test(r.name) || /:\s*$/.test(l)) && r.name.length <= 50 && !(impMatch(r.name) || {}).strong) { open(impTitle(r.name)); return; }
+    const mt = impMatch(r.name);
+    if (!hasNum && !mt && !IMP_KW.some(([, re]) => re.test(norm(r.name)))) return;
+    if (!cur) open("Ficha importada");
+    const name = mt && mt.strong ? mt.lib[0] : r.name.charAt(0).toUpperCase() + r.name.slice(1);
+    cur.items.push({ exercise: name.slice(0, 100), muscle: mt ? mt.lib[1] : impMuscle(r.name), sets: Math.min(Math.max(r.sets || 3, 1), 20), reps: Math.min(Math.max(r.reps || 10, 1), 600), load: r.load != null && r.load <= 1000 ? r.load : "", known: !!(mt && mt.strong) });
+  });
+  return out.filter(p => p.items.length);
+}
+function impFromJSON(txt) {
+  try { const j = JSON.parse(txt), list = Array.isArray(j) ? j : arr(j.plans); const ok = list.filter(p => p && p.name && Array.isArray(p.items)); if (!ok.length) return null;
+    return ok.map(p => ({ name: String(p.name).slice(0, 60), items: p.items.filter(i => i && i.exercise).map(i => ({ exercise: String(i.exercise).slice(0, 100), muscle: i.muscle || impMuscle(i.exercise), sets: +i.sets || 3, reps: +i.reps || 10, load: i.load ?? "", known: !!libFind(i.exercise) })) })).filter(p => p.items.length);
+  } catch { return null; }
+}
+const loadLib = (src, test) => new Promise((res, rej) => { if (test()) return res(test()); const sc = document.createElement("script"); sc.src = src; sc.onload = () => test() ? res(test()) : rej(new Error("lib")); sc.onerror = () => { sc.remove(); rej(new Error("rede")); }; document.head.append(sc); });
+async function impReadFile(f) {
+  const n = f.name.toLowerCase(), ext = n.split(".").pop();
+  if (/^(png|jpe?g|webp|heic|gif)$/.test(ext) || /^image\//.test(f.type)) throw new Error("foto");
+  if (ext === "pdf") {
+    const pdfjs = await loadLib("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js", () => window.pdfjsLib);
+    pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js";
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise; let txt = "";
+    for (let p = 1; p <= Math.min(doc.numPages, 20); p++) {
+      const items = (await (await doc.getPage(p)).getTextContent()).items.filter(i => i.str && i.str.trim()), rows = [];
+      items.forEach(i => { const y = i.transform[5], x = i.transform[4]; let r = rows.find(r => Math.abs(r.y - y) < 4); if (!r) { r = { y, cells: [] }; rows.push(r); } r.cells.push({ x, s: i.str.trim() }); });
+      rows.sort((a, b) => b.y - a.y).forEach(r => { txt += r.cells.sort((a, b) => a.x - b.x).map(c => c.s).join("  ") + "\n"; });
+    }
+    return txt;
+  }
+  if (ext === "xlsx" || ext === "xls" || ext === "ods") {
+    const X = await loadLib("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js", () => window.XLSX);
+    const wb = X.read(new Uint8Array(await f.arrayBuffer()), { type: "array" }); let txt = "";
+    wb.SheetNames.forEach(sn => { const rows = X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, blankrows: false, defval: "" }); if (!rows.length) return; if (wb.SheetNames.length > 1) txt += sn + ":\n"; txt += impTable(rows); });
+    return txt;
+  }
+  if (ext === "docx") {
+    const M = await loadLib("https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js", () => window.mammoth);
+    return (await M.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value;
+  }
+  const raw = await f.text();
+  if (ext === "csv") { const sep = (raw.match(/;/g) || []).length > (raw.match(/,/g) || []).length ? ";" : ","; return impTable(raw.split(/\r?\n/).map(l => l.split(sep).map(c => c.replace(/^"|"$/g, "").trim()))); }
+  return raw;
+}
+// tabela (planilha/CSV): acha as colunas pelo cabeçalho; senão junta as células
+function impTable(rows) {
+  let hi = -1, col = {};
+  rows.slice(0, 8).some((r, i) => { const h = r.map(c => norm(String(c))); const ex = h.findIndex(c => /exerc|atividade|movimento/.test(c)); if (ex < 0) return false; hi = i; col = { ex, se: h.findIndex(c => /serie/.test(c)), re: h.findIndex(c => /rep|repeti|tempo/.test(c)), lo: h.findIndex(c => /carga|peso|kg/.test(c)) }; return true; });
+  return rows.map((r, i) => {
+    if (i === hi) return "";
+    const cells = r.map(c => String(c).trim());
+    if (hi >= 0 && cells[col.ex]) { const n = cells[col.ex], se = parseInt(cells[col.se]), re = parseInt(cells[col.re]), lo = parseFloat(String(cells[col.lo] || "").replace(",", ".")); return n + (se > 0 && re > 0 ? " " + se + "x" + re : re > 0 ? " " + re + " reps" : "") + (lo > 0 ? " " + lo + "kg" : ""); }
+    return cells.filter(Boolean).join("  ");
+  }).join("\n") + "\n";
+}
+let impRes = [];
+function impOpen() { $("impOv").classList.remove("hidden"); impRes = []; renderImp(); setTimeout(() => $("impText").focus(), 50); }
+function impRun(txt) {
+  impRes = impFromJSON(txt) || impParse(txt);
+  impRes.forEach(p => { p.on = true; let nm = p.name, k = 2; while (plans.some(x => x.name === nm)) nm = p.name + " (" + k++ + ")"; p.name = nm; });
+  renderImp();
+  if (!impRes.length) text("impMsg", "Não encontrei exercícios nesse texto. Confira se cada linha tem o nome do exercício e, se tiver, as séries e repetições (ex.: Supino reto 4x10).");
+}
+function renderImp() {
+  const box = $("impPrev"); box.replaceChildren(); text("impMsg", "");
+  const n = impRes.filter(p => p.on).length, ex = impRes.filter(p => p.on).reduce((t, p) => t + p.items.length, 0);
+  $("impSave").classList.toggle("hidden", !impRes.length); text("impSave", "Importar " + n + (n === 1 ? " ficha" : " fichas") + " (" + ex + " exercícios)"); $("impSave").disabled = !n;
+  impRes.forEach(p => {
+    const c = el("div", "imp-plan"), head = el("div", "imp-head"), cb = el("input"), nm = el("input");
+    cb.type = "checkbox"; cb.checked = p.on; cb.setAttribute("aria-label", "Importar esta ficha"); cb.onchange = () => { p.on = cb.checked; renderImp(); };
+    nm.value = p.name; nm.maxLength = 60; nm.setAttribute("aria-label", "Nome da ficha"); nm.oninput = () => { p.name = nm.value; };
+    head.append(cb, nm); c.append(head);
+    p.items.forEach((it, k) => {
+      const r = el("div", "imp-row"), x = el("button", "delete", "✕");
+      r.append(el("span", null, it.exercise), el("span", "muted", it.sets + "×" + it.reps + (isTimed(it.exercise) ? " s" : "") + (it.load !== "" && it.load > 0 ? " · " + fmt(it.load) + " kg" : "")), el("span", "imp-tag" + (it.known ? " ok" : ""), it.known ? "com dicas" : it.muscle));
+      x.setAttribute("aria-label", "Tirar " + it.exercise); x.onclick = () => { p.items.splice(k, 1); if (!p.items.length) impRes = impRes.filter(q => q !== p); renderImp(); };
+      r.append(x); c.append(r);
+    });
+    box.append(c);
+  });
+}
+function impSave() {
+  const list = impRes.filter(p => p.on && p.items.length); if (!list.length) return;
+  list.forEach(p => plans.push({ id: uid(), name: (p.name || nextPlanName()).trim().slice(0, 60), items: p.items.map(({ exercise, muscle, sets, reps, load }) => ({ exercise, muscle, sets, reps, load })) }));
+  save("plans", plans); renderPlans(); renderBadges(); $("impOv").classList.add("hidden");
+  notify(list.length === 1 ? "Ficha importada! Toque em Iniciar para treinar." : list.length + " fichas importadas!");
+}
+function planText(p) { return p.name + "\n" + p.items.map((i, k) => (k + 1) + ". " + i.exercise + " — " + i.sets + "x" + i.reps + (isTimed(i.exercise) ? "s" : "")).join("\n") + "\n(Ficha do Kaizly · kaizly.com.br)"; }
+async function planShare(p) {
+  const t = planText(p);
+  if (navigator.share && !capNative) { try { await navigator.share({ title: p.name, text: t }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  notify(await copyText(t) ? "Ficha copiada! Mande para quem quiser: no Kaizly, é só tocar em Importar ficha e colar." : "Não deu para copiar aqui.");
+}
+document.addEventListener("change", async e => {
+  if (e.target.id !== "impFileIn" || !e.target.files[0]) return;
+  const f = e.target.files[0]; e.target.value = "";
+  if (f.size > 15e6) return notify("Arquivo muito grande (máx. 15 MB).");
+  text("impMsg", "Lendo " + f.name + "…");
+  try { const t = await impReadFile(f); $("impText").value = t.trim().slice(0, 20000); impRun(t); }
+  catch (err) {
+    const m = String(err && err.message);
+    text("impMsg", m === "foto" ? "Fotos e prints não dá para ler direto. Dica: abra a foto na galeria, segure o dedo sobre o texto, toque em Copiar e cole aqui." : m === "rede" ? "Para ler PDF, Word e Excel o app precisa de internet. Conecte e tente de novo, ou copie o texto e cole aqui." : "Não consegui ler esse arquivo. Copie o texto da ficha e cole aqui.");
+  }
+});
 // ---- progressão automática ----
 const PROG_NEXT = {
   "Flexão inclinada (mãos elevadas)": "Flexão de braço", "Flexão de braço": "Flexão declinada (pés elevados)", "Flexão declinada (pés elevados)": "Flexão arqueiro",
@@ -1754,7 +1919,7 @@ function applyProg(row, pr) {
   save("progUps", (Number(read("progUps", 0)) || 0) + 1);
 }
 function startSession(p) {
-  session = { name: p.name, planId: p.id, rows: p.items.map(i => { const n = norm(i.exercise), l = [...workouts].reverse().find(w => norm(w.exercise) === n); return { ...i, load: l ? l.load : "", prog: progFor(i) }; }) };
+  session = { name: p.name, planId: p.id, rows: p.items.map(i => { const n = norm(i.exercise), l = [...workouts].reverse().find(w => norm(w.exercise) === n); return { ...i, load: l ? l.load : (i.load ?? ""), prog: progFor(i) }; }) };
   renderSession(); revealEl($("session")); $("session").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function renderSession() {
@@ -2116,7 +2281,7 @@ const TOUR = [
   { page: "cardapio", sel: "#shopList", up: ".card", t: "Lista de compras", d: "Soma automaticamente tudo o que está no cardápio. Marque o que já comprou ou copie a lista para mandar no WhatsApp." },
   { page: "treinos", sel: "#trainingForm", up: ".card", t: "Registrar exercício", d: "Digite o exercício, as séries, as repetições e a carga. Se você já fez esse exercício, o Kaizly mostra a última vez e preenche os campos." },
   { page: "treinos", sel: "#timer", up: ".notice", t: "Cronômetro de descanso", d: "Escolha 60 s, 90 s, 2 ou 3 min entre as séries. Ele avisa com som quando o descanso acaba. É o mesmo cronômetro do modo treino em tela cheia, e se você sair desta tela ele continua aparecendo no canto, com o botão Parar." },
-  { page: "treinos", sel: "#planList", up: ".card", t: "Fichas de treino", d: "Salve um treino como ficha (Treino A, B, C...). Ao tocar em 'Iniciar', os exercícios vêm com a última carga usada. Use o 'Modo tela cheia' na academia: um exercício por vez, séries marcadas e descanso automático. Quando você completa tudo duas vezes seguidas, a ficha sugere subir a carga ou passar para um exercício mais difícil. Em exercícios de tempo (prancha, L-sit…), o modo tela cheia tem cronômetro com contagem regressiva." },
+  { page: "treinos", sel: "#planList", up: ".card", t: "Fichas de treino", d: "Em 'Importar ficha' você traz a ficha do personal ou de outro app: cole o texto ou escolha um PDF, Word ou Excel, confira e importe. O botão 'Compartilhar' copia a ficha para mandar a um amigo, que importa do mesmo jeito. Salve um treino como ficha (Treino A, B, C...). Ao tocar em 'Iniciar', os exercícios vêm com a última carga usada. Use o 'Modo tela cheia' na academia: um exercício por vez, séries marcadas e descanso automático. Quando você completa tudo duas vezes seguidas, a ficha sugere subir a carga ou passar para um exercício mais difícil. Em exercícios de tempo (prancha, L-sit…), o modo tela cheia tem cronômetro com contagem regressiva." },
   { page: "treinos", sel: "#progList", t: "Treinos prontos", d: "Programas para iniciante, intermediário e avançado. Use os filtros 'Sem equipamento' (calistenia, HIIT e glúteos só com o corpo e uma cadeira) e 'Com barra fixa' (calistenia com barra de porta). Um toque e as fichas entram na sua lista." },
   { page: "treinos", sel: "#heat", up: ".card", t: "Frequência", d: "Cada quadrado é um dia das últimas 18 semanas. Quanto mais forte, mais exercícios você registrou naquele dia." },
   { page: "treinos", sel: "#libList", up: ".card", t: "Biblioteca de exercícios", d: "Mais de 100 exercícios com dicas de execução, filtrados por grupo muscular. 'Usar' leva o exercício para o formulário de registro." },
@@ -2767,6 +2932,13 @@ Object.assign(actions, {
       try { const u = URL.createObjectURL(b), a = document.createElement("a"); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500); } catch { notify("Não deu para baixar aqui. Tire um print da imagem."); }
     }, "image/png");
   }
+});
+
+Object.assign(actions, {
+  impOpen, impSave,
+  impClose: () => $("impOv").classList.add("hidden"),
+  impRead: () => { const t = $("impText").value.trim(); if (!t) return notify("Cole o texto da ficha ou escolha um arquivo."); impRun(t); },
+  impFile: () => $("impFileIn").click()
 });
 
 // ============ FOTOS DE PROGRESSO (IndexedDB) ============

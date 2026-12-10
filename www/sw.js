@@ -1,6 +1,6 @@
 // Kaizly: funcionamento sem internet.
 // Ao publicar uma versão nova, aumente o número abaixo para os aparelhos baixarem a atualização.
-const CACHE = "kaizly-v22";
+const CACHE = "kaizly-v23";
 const SHELL = ["./", "./index.html", "./supabase.js", "./manifest.webmanifest", "./privacidade.html",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
