@@ -54,6 +54,7 @@ button{cursor:pointer}
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/></symbol>
 <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8"/></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
 <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 15v4h14v-4"/></symbol>
 <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M8 12l2-4 4 1 2 3 3 1M10 8l-2 5"/></symbol>
 <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
@@ -429,6 +430,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
 .gym-sets{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
 .gdot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--border);font-weight:800;color:var(--muted)}
 .gdot.on{background:var(--lime);border-color:var(--lime);color:#fff}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .dialog.imp-dialog{max-width:620px;text-align:left;padding:24px}
 .imp-dialog textarea{width:100%;font:inherit;font-size:14px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px;resize:vertical}
 .imp-plan{border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:12px;background:var(--surface)}
@@ -881,6 +883,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--green)}
     <h3>Central de ajuda</h3>
     <p class="muted">Escolha uma área para ver um tour rápido que aponta cada função na tela.</p>
     <div id="helpList"></div>
+  </div>
+  <div class="card" id="supportCard" style="margin-bottom:16px">
+    <h3>Fale com o suporte</h3>
+    <p class="muted">Achou um erro, ficou com dúvida ou teve uma ideia? Fale direto com a equipe do Kaizly. Respondemos pelo e-mail <b>kaizly.ofc@gmail.com</b> ou pelo direct do Instagram.</p>
+    <div class="actions">
+      <a class="btn" id="supMail" href="mailto:kaizly.ofc@gmail.com"><svg class="ic"><use href="#i-mail"/></svg>Enviar e-mail</a>
+      <a class="btn secondary" href="https://instagram.com/kaizly.ofc" target="_blank" rel="noopener">Instagram @kaizly.ofc</a>
+      <button class="btn secondary" data-act="supCopy">Copiar e-mail</button>
+    </div>
+    <p class="muted" style="margin-top:10px;font-size:13px">Ao relatar um erro, conte o que você fez antes dele acontecer e, se puder, mande um print da tela.</p>
   </div>
   <div class="grid grid-2">
     <div class="card">
@@ -2305,6 +2317,7 @@ const TOUR = [
   { page: "metas", sel: "#goalForm", up: ".card", t: "Metas pessoais", d: "Crie metas de carga num exercício, dias de treino por semana, sequência, peso ou cintura. O progresso é calculado sozinho com o que você registra no site." },
   { page: "metas", sel: "#chIntro", t: "Desafios entre amigos", d: "Crie um grupo e mande o código para os amigos entrarem. Cada semana tem um ranking: treino vale 10 pontos, meta de água 5, refeições registradas 3 e noite bem dormida 3. O grupo só vê seu apelido e seus pontos." },
   { page: "metas", sel: "#badgeGrid", t: "Conquistas", d: "Selos que você desbloqueia usando o Kaizly: treinos, recordes, sequências, água, sono, metas, passos, treino em casa, primeira barra fixa, segurar 60 segundos na prancha e subir de nível nas fichas. Os bloqueados mostram quanto falta." },
+  { page: "ajustes", sel: "#supportCard", t: "Fale com o suporte", d: "Achou um erro ou teve uma ideia? Mande um e-mail para kaizly.ofc@gmail.com (o app já preenche as informações do aparelho) ou chame no direct do Instagram @kaizly.ofc." },
   { page: "ajustes", sel: "#remCard", t: "Lembretes", d: "No app Android ou no iPhone (com o Kaizly na Tela de Início), ligue os lembretes de água, refeições, treino e sono e escolha os horários. Eles chegam como notificação mesmo com o app fechado." },
   { page: "ajustes", sel: "#syncText", up: ".card", t: "Sincronização", d: "Seus dados ficam salvos na nuvem e aparecem em qualquer aparelho: pela sua conta Claude quando o Kaizly é aberto no Claude, ou pela conta Kaizly no app. Aqui você vê a última sincronização." },
   { page: "ajustes", sel: "#importFile", up: ".card", t: "Backup", d: "Guarde uma cópia dos seus dados de vez em quando: dá para copiar, baixar e restaurar. Também dá para exportar planilhas (CSV) de alimentação, treinos, cardio, medidas e sono." },
@@ -2947,6 +2960,16 @@ Object.assign(actions, {
   impFile: () => $("impFileIn").click()
 });
 
+// ============ SUPORTE ============
+function supInfo() {
+  const plat = capNative ? "App Android" : isIOSDev() ? (isStandalone() ? "iPhone (app na tela de início)" : "iPhone (navegador)") : (isStandalone() ? "App instalado" : "Navegador");
+  return "\n\n\n---\nPor favor, não apague as linhas abaixo; elas ajudam a encontrar o problema.\nOnde uso: " + plat + "\nVersão: " + (document.documentElement.dataset.build || "web") + "\nAparelho: " + navigator.userAgent.slice(0, 160);
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("#supMail"); if (!a) return;
+  a.href = "mailto:kaizly.ofc@gmail.com?subject=" + encodeURIComponent("Suporte Kaizly") + "&body=" + encodeURIComponent("Olá! Escreva aqui sua dúvida, sugestão ou o erro que aconteceu:" + supInfo());
+}, true);
+actions.supCopy = async () => notify(await copyText("kaizly.ofc@gmail.com") ? "E-mail copiado: kaizly.ofc@gmail.com" : "kaizly.ofc@gmail.com");
 // ============ FOTOS DE PROGRESSO (IndexedDB) ============
 let phDb = null, phUrls = [];
 function phOpen() {
